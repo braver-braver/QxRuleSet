@@ -31,6 +31,8 @@ test('curated domestic services retain root and wildcard DoH bindings', () => {
     ['qq.com', 'doh.pub'], ['tencent.com', 'doh.pub'],
     ['weixin.com', 'doh.pub'], ['jd.com', 'doh.pub'],
     ['bilibili.com', 'doh.pub'], ['hdslb.com', 'doh.pub'],
+    ['servicewechat.com', 'doh.pub'], ['weixinbridge.com', 'doh.pub'],
+    ['bilivideo.com', 'doh.pub'], ['acgvideo.com', 'doh.pub'],
     ['163.com', 'doh.pub'], ['netease.com', 'doh.pub'],
     ['icloud.com.cn', 'doh.pub'], ['alicdn.com', 'dns.alidns.com'],
     ['aliyun.com', 'dns.alidns.com'], ['taobao.com', 'dns.alidns.com'],
@@ -50,4 +52,24 @@ test('iOS routing remains direct-first and AI policy remains independent of DNS'
   assert.match(config, /^geoip, cn, direct$/m)
   assert.match(config, /^static=海外AI, 🛡 AI联合安全节点, reject,/m)
   assert.match(config, /ai-node-sifter\.js#provider=all/)
+})
+
+test('targeted DNS bindings do not capture unrelated or international domains', () => {
+  const patterns = doh.flatMap(s => {
+    const match = s.match(/^doh-server = \/([^/]+)\//)
+    return match ? [match[1]] : []
+  })
+  assert.equal(new Set(patterns).size, patterns.length, 'duplicate DNS pattern')
+  const matches = (host, pattern) => pattern.startsWith('*.')
+    ? host.endsWith(pattern.slice(1))
+    : host === pattern
+  for (const host of [
+    'chatgpt.com', 'claude.ai', 'gemini.google.com', 'youtube.com',
+    'github.com', 'spotify.com', 'apiintl.biliapi.net', 'bilibili.tv',
+    'upos-hz-mirrorakam.akamaized.net', 'notbilivideo.com',
+    'bilivideo.com.example.org', 'notservicewechat.com',
+    'weixinbridge.com.example.org', 'notacgvideo.com'
+  ]) {
+    assert.ok(!patterns.some(pattern => matches(host, pattern)), host)
+  }
 })
