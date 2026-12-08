@@ -1,0 +1,14 @@
+## Google Antigravity
+## version: 0.1.0
+## updated: 2026-12-08
+## Use with a dedicated Antigravity policy. Keep shared Google endpoints on their existing policy.
+## Sources:
+## https://docs.cloud.google.com/docs/security/compliance/deploy-antigravity-us-public-sector#disable_optional_apis
+## https://github.com/geekhuashan/Proxy-Rules/blob/86451ff0fd801940a13c8bc4746d04cc8809f3b9/antigravity.list
+
+HOST-SUFFIX,antigravity.google,Antigravity
+HOST-SUFFIX,antigravity.google.com,Antigravity
+HOST,antigravity-unleash.goog,Antigravity
+HOST,antigravity-ide-auto-updater-974169037036.us-central1.run.app,Antigravity
+HOST,antigravity-hub-auto-updater-974169037036.us-central1.run.app,Antigravity
+HOST,antigravity-cli-auto-updater-974169037036.us-central1.run.app,Antigravity
