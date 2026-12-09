@@ -1,7 +1,7 @@
 ## Google Antigravity
 ## version: 0.1.0
 ## updated: 2026-12-08
-## Use with a dedicated Antigravity policy. Keep shared Google endpoints on their existing policy.
+## Website and updater rules. The macOS template applies the separately verified exact generation host locally; shared Google OAuth and Gemini hosts stay out.
 ## Sources:
 ## https://docs.cloud.google.com/docs/security/compliance/deploy-antigravity-us-public-sector#disable_optional_apis
 ## https://github.com/geekhuashan/Proxy-Rules/blob/86451ff0fd801940a13c8bc4746d04cc8809f3b9/antigravity.list
