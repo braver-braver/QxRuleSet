@@ -1,6 +1,6 @@
 ## Microsoft
-## version: 0.1.0
-## updated: 2026-09-28
+## version: 0.1.1
+## updated: 2026-12-10
 ## Loaded with force-policy=微软服务.
 ## Bing-specific domains intentionally stay in bing.list.
 
@@ -16,6 +16,7 @@ HOST-SUFFIX,msidentity.com,微软服务
 HOST-SUFFIX,aka.ms,微软服务
 
 # Microsoft 365 / Outlook / OneDrive
+HOST-SUFFIX,static.microsoft,微软服务
 HOST-SUFFIX,office.com,微软服务
 HOST-SUFFIX,office.net,微软服务
 HOST-SUFFIX,office365.com,微软服务

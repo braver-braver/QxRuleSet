@@ -191,6 +191,12 @@ iOS 和 macOS 模板在 `[filter_remote]` 的第一条资源加载 `github-pages
 
 旧个人 Profile 需要手动在 `[filter_remote]` 首位加入模板中的 `GitHub Pages优先` 资源，然后刷新该远端资源。实际验收请打开具体的 `user.github.io` 页面，在 Quantumult X 请求日志确认命中 `GitHub服务`，并临时选用一个明确可达的固定代理节点与默认自动选择组做 A/B 对比。离线测试仅检查规则范围、模板引用和优先级声明，不能替代真机或节点测试。若页面仍加载不全，检查它是否使用独立 CDN 或自定义域名，而不是把整段云服务地址纳入 GitHub 规则。
 
+## Microsoft 365 静态资源
+
+`static.microsoft` 及其子域使用 `微软服务`。Microsoft 将 `*.static.microsoft` 用作 Microsoft 365 静态内容 CDN。本机请求记录中的 `res.public.onecdn.static.microsoft` 曾落入 `final, proxy`。规则以 `static.microsoft` 为边界。[Microsoft 365 官方端点清单](https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges?view=o365-worldwide)
+
+已有 Profile 启用 `microsoft.list` 时，发布后刷新 `微软服务` 分流资源即可。打开 Microsoft 365 页面生成新请求，在 QX 活动记录中检查该主机是否命中 `HOST-SUFFIX,static.microsoft,微软服务`，以及实际出口是否符合 `微软服务` 当前选项。
+
 ## 维护原则
 
 1. 专属服务域名优先于共享基础设施。
