@@ -1,0 +1,18 @@
+## Google Antigravity
+## version: 0.2.0
+## updated: 2026-12-10
+## Website, static assets, AI Code API and updater rules. The macOS template applies the separately verified exact generation host locally; shared Google OAuth, Cloud Code and Gemini hosts stay out.
+## Sources:
+## https://docs.cloud.google.com/docs/security/compliance/deploy-antigravity-us-public-sector#disable_optional_apis
+## https://github.com/geekhuashan/Proxy-Rules/blob/86451ff0fd801940a13c8bc4746d04cc8809f3b9/antigravity.list
+
+HOST-SUFFIX,antigravity.google,Antigravity
+HOST-SUFFIX,antigravity.google.com,Antigravity
+HOST,antigravity.static.usercontent.goog,Antigravity
+HOST-SUFFIX,antigravity-unleash.goog,Antigravity
+HOST,aicode.clients6.google.com,Antigravity
+HOST,aicode.googleapis.com,Antigravity
+HOST,autopush-aicode.sandbox.googleapis.com,Antigravity
+HOST,antigravity-ide-auto-updater-974169037036.us-central1.run.app,Antigravity
+HOST,antigravity-hub-auto-updater-974169037036.us-central1.run.app,Antigravity
+HOST,antigravity-cli-auto-updater-974169037036.us-central1.run.app,Antigravity

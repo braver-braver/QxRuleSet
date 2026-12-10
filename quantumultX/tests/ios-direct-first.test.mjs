@@ -65,8 +65,11 @@ test('blacklist still routes explicit overseas services via their policy groups'
     ['openai.list', '海外AI'],
     ['claude.list', '海外AI'],
     ['gemini.list', '海外AI'],
+    ['grok.list', '海外AI'],
+    ['antigravity.list', '海外AI'],
     ['youtube.list', '油管服务'],
     ['social.list', '社交媒体'],
+    ['steam.list', '全球策略'],
     ['bilibili-video.list', 'BiliBili视频']
   ])
   for (const [file, policy] of required) {
@@ -79,7 +82,9 @@ test('blacklist still routes explicit overseas services via their policy groups'
     'domestic Bilibili keeps direct as its default candidate')
   assert.ok(policies.some(p => p.startsWith('static=苹果服务, direct,')),
     'domestic Apple uses a direct-first group')
-  for (const keyword of ['github.com', 'chatgpt.com', 'youtube.com', 'claude.ai']) {
+  assert.ok(!remote.some(s => s.includes('/cn.list,')),
+    'iOS uses final,direct and does not need the macOS developer cn.list whitelist')
+  for (const keyword of ['github.com', 'chatgpt.com', 'youtube.com', 'claude.ai', 'grok.com', 'antigravity.google.com']) {
     assert.ok(!rules.some(r => matchesHost(r, keyword) && r[2] === 'direct'),
       'explicit overseas target should not be force-direct: ' + keyword)
   }

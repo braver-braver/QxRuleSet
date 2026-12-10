@@ -1,12 +1,18 @@
 # macOS QxRuleSet：独立固定 AI 出口与 Homebrew 分流
 
-适用模板：`quantumultX/qx-macos.conf` **2026.11.17.2**。仓库模板不会自动修改已经导入的私人 Profile。
+适用模板：`quantumultX/qx-macos.conf` **2026.12.10.1**。仓库模板不会自动修改已经导入的私人 Profile。
 
 ## 默认分流
 
 macOS 保留 `final, proxy`，区别于 iOS 的 `final, direct`。继续保留国内 GEOIP/远端直连规则，以及 Google、Bing、Apple/iCloud 的大陆域名直连例外。
 
 `formulae.brew.sh` 使用 `Homebrew服务`，默认 `direct`，可手动选择新加坡、美国健康组或 `proxy`。直连失败不自动重放请求；`ghcr.io` 仍使用 GitHub 分流。
+
+## 2026.12.10.1 DNS 与规则对齐优化
+
+- **分流 DNS 对齐**：默认全局 DoH 调整为 Google + Quad9 并发，避免 `final, proxy` 下未命中规则的新海外域名被默认国内 DNS 污染后误判进 `geoip, cn, direct`；`/*.cn/` 走 AliDNS，并对齐 iOS 的 53 组高频国内域名（根域+子域成对）加密 DoH，移除旧的明文 UDP `server =` 与不对称 `/hdslb.com/` 规则。
+- **AI 与服务补齐**：`Antigravity`（含 `antigravity.static.usercontent.goog`、`aicode.clients6.google.com` 等完整端点）及新增 `Grok服务`（`grok.list`，候选区排除 HK）、`Steam服务`（`steam.list` → `全球策略`）已启用；AI 安全池与台湾地区正则同步支持 `臺灣` / `台北` / `臺北` / `Taipei` 与小写英文标签。
+- **出口稳定性与规则去重**：`cursor.com` 由 5 分钟延迟测速改为粘性故障切换 `🇺🇸 美国顺选·健康`；`tabbit.ai` 指向具名策略 `全球策略`；清理 `quantumultX/cn.list` 中与本地策略冲突的 `linux.do` 以及重复的 `codexcn.com` / `HOST,vben.pro`。
 
 ## AI：三个独立出口，人工选择
 

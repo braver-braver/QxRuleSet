@@ -79,3 +79,41 @@ test('macOS changes do not rewrite iOS policies or private profile sections', ()
   assert.match(mac, /^fallback_udp_policy=reject$/m)
   assert.ok(!mac.includes('host-suffix, formulae.brew.sh, reject'))
 })
+
+test('macOS split DNS uses Google/Quad9 global DoH, *.cn AliDNS, and curated domestic DoH without plain UDP fallback', () => {
+  const dns = section(mac, 'dns')
+  const doh = dns.filter(x => x.startsWith('doh-server = '))
+  const globals = doh.filter(x => /^doh-server = https:\/\//.test(x))
+  assert.deepEqual(globals, [
+    'doh-server = https://dns.google/dns-query, https://dns.quad9.net/dns-query'
+  ])
+  assert.ok(dns.includes('no-system'))
+  assert.ok(dns.includes('no-ipv6'))
+  assert.ok(dns.includes('prefer-doh3'))
+  assert.ok(!dns.some(x => /^server\s*=/.test(x)), 'plain UDP server= must not downgrade DoH')
+  assert.ok(doh.includes('doh-server = /*.cn/https://dns.alidns.com/dns-query'))
+  for (const [domain, host] of [
+    ['qq.com', 'doh.pub'], ['hdslb.com', 'doh.pub'],
+    ['baidu.com', 'dns.alidns.com'], ['alipay.com', 'dns.alidns.com'],
+    ['meituan.com', 'doh.pub'], ['xiaohongshu.com', 'doh.pub']
+  ]) {
+    assert.ok(doh.includes('doh-server = /' + domain + '/https://' + host + '/dns-query'), domain)
+    assert.ok(doh.includes('doh-server = /*.' + domain + '/https://' + host + '/dns-query'), '*.' + domain)
+  }
+  assert.equal(doh.length, 1 + 1 + 2 * 53)
+})
+
+test('macOS mounts Grok and Steam, uses sticky US failover for Cursor, and avoids cn.list conflicts', () => {
+  const grokPolicy = policy.find(x => x.startsWith('static=Grok服务, '))
+  assert.ok(grokPolicy && !grokPolicy.includes('香港'), 'Grok policy should exclude HK')
+  assert.ok(remote.some(x => x.includes('/rules/ai/grok.list,') && x.includes('force-policy=Grok服务')))
+  assert.ok(remote.some(x => x.includes('/rules/services/steam.list,') && x.includes('force-policy=全球策略')))
+  assert.ok(local.includes('host-suffix, cursor.com, 🇺🇸 美国顺选·健康'))
+  assert.ok(local.includes('host-suffix, tabbit.ai, 全球策略'))
+
+  const cnList = readFileSync(new URL('../cn.list', import.meta.url), 'utf8')
+    .split(/\r?\n/).map(x => x.trim()).filter(x => x && !x.startsWith('#'))
+  assert.ok(!cnList.includes('HOST-SUFFIX,linux.do,direct'), 'linux.do belongs to 全球策略 locally')
+  assert.ok(!cnList.includes('HOST-SUFFIX,codexcn.com,direct'), 'codexcn.com is already in filter_local')
+  assert.ok(!cnList.includes('HOST,vben.pro,direct'), 'redundant with HOST-SUFFIX,vben.pro,direct')
+})
