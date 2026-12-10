@@ -1,0 +1,10 @@
+## Steam Store & Community (excludes bulk game download CDNs)
+## version: 0.1.0
+## updated: 2026-12-10
+## Loaded with force-policy=全球策略 on iOS.
+
+HOST-SUFFIX,steampowered.com,全球策略
+HOST-SUFFIX,steamcommunity.com,全球策略
+HOST-SUFFIX,steamstatic.com,全球策略
+HOST,steamcommunity-a.akamaihd.net,全球策略
+HOST-SUFFIX,steam-chat.com,全球策略

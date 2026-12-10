@@ -58,7 +58,7 @@ doh-server = https://dns.google/dns-query, https://dns.quad9.net/dns-query
 doh-server = /*.cn/https://dns.alidns.com/dns-query
 ```
 
-其余域名级映射保留根域与子域两条独立指令（例如 `/qq.com/`、`/*.qq.com/`）；腾讯/微信、京东、哔哩哔哩、网易、iCloud 中国使用 DNSPod，阿里/淘宝/天猫/阿里云使用 AliDNS。域名级 DoH 每个 pattern 仅配置一个上游，避免依赖旧版 QX 不支持的同 pattern 多服务器堆叠。
+其余域名级映射保留根域与子域两条独立指令（例如 `/qq.com/`、`/*.qq.com/`）；腾讯/微信、京东、哔哩哔哩、网易、美团/大众点评、小米、小红书、抖音/字节、拼多多、豆瓣、iCloud 中国及国内金融出行等服务使用 DNSPod，阿里/淘宝/天猫/阿里云/支付宝/高德/友盟/百度及部分本地生活公共服务使用 AliDNS。域名级 DoH 每个 pattern 仅配置一个上游，避免依赖旧版 QX 不支持的同 pattern 多服务器堆叠。
 
 **重要限制：**
 
@@ -68,6 +68,15 @@ doh-server = /*.cn/https://dns.alidns.com/dns-query
 - 在某些中国大陆网络，Google / Quad9 DoH 可能无法从 QX 隧道稳定到达。首次更新前备份 Profile，测试移动数据与 Wi-Fi；境外 DoH 不通时请恢复旧版 DNS 配置，不要在全局 DoH 列表混入 AliDNS 冒充有序回退。
 
 原有 `no-ipv6`、`no-system`、`prefer-doh3` 保持。更新 DNS 后可以重连 Quantumult X Tunnel，使 DoH/HTTP3 设置重新生效。
+
+## 2026.12.10.1 实测日志驱动优化
+
+基于 iPhone 实测访问日志，iOS 模板同步做以下精简与补漏：
+
+- 扩展国内高频 `.com` / `.net` 服务的根域+子域 DoH 绑定（不修改全局 Google + Quad9 默认配置）；
+- 新增 `quantumultX/rules/ai/grok.list`（`force-policy=海外AI`）覆盖 `grok.com` / `x.ai`；
+- 新增 `quantumultX/rules/services/steam.list`（`force-policy=全球策略`）覆盖 Steam 商店与社区域名（不包含大型游戏下载 CDN）；
+- 从 `qx-ios.conf` 移除面向 macOS（`final, proxy`）的 `cn.list` 远端白名单，减少 iOS 冗余规则并消除 `linux.do` 规则冲突。
 
 ## UDP
 
