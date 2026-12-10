@@ -19,7 +19,10 @@ test('Antigravity uses dedicated QX host rules without duplicates', () => {
   }
   for (const host of [
     'antigravity.google', 'antigravity.google.com', 'docs.antigravity.google',
-    'antigravity-unleash.goog',
+    'antigravity.static.usercontent.goog',
+    'antigravity-unleash.goog', 'sub.antigravity-unleash.goog',
+    'aicode.clients6.google.com', 'aicode.googleapis.com',
+    'autopush-aicode.sandbox.googleapis.com',
     ...['cli', 'hub', 'ide'].map(app =>
       'antigravity-' + app + '-auto-updater-974169037036.us-central1.run.app')
   ]) assert.ok(matches(host), host)
@@ -28,6 +31,7 @@ test('Antigravity uses dedicated QX host rules without duplicates', () => {
 test('website and updater list does not absorb shared Google or Gemini API hosts', () => {
   for (const host of [
     'accounts.google.com', 'www.google.com', 'www.gstatic.com',
+    'other.static.usercontent.goog', 'not-aicode.googleapis.com',
     'gemini.google.com', 'generativelanguage.googleapis.com', 'aiplatform.googleapis.com',
     'cloudcode-pa.googleapis.com', 'daily-cloudcode-pa.googleapis.com',
     'another-service.us-central1.run.app', 'notantigravity.google'
@@ -69,5 +73,10 @@ test('macOS routes only the exact generation host locally and enables the Antigr
   assert.ok(entry)
   assert.match(entry, /tag=Antigravity, force-policy=Antigravity, update-interval=86400, opt-parser=false, enabled=true$/)
   assert.ok(remote.indexOf(entry) < remote.indexOf('/rules/services/google.list'))
-  assert.doesNotMatch(ios, /^(?:static|available)=Antigravity,|\/rules\/ai\/antigravity\.list|daily-cloudcode-pa\.googleapis\.com/m)
+  const iosRemote = section(ios, 'filter_remote')
+  const iosEntry = iosRemote.split(/\r?\n/).find(line => line.includes('/rules/ai/antigravity.list'))
+  assert.ok(iosEntry)
+  assert.match(iosEntry, /tag=Antigravity, force-policy=海外AI, update-interval=86400, opt-parser=false, enabled=true$/)
+  assert.ok(iosRemote.indexOf(iosEntry) < iosRemote.indexOf('/rules/services/google.list'))
+  assert.doesNotMatch(ios, /^(?:static|available)=Antigravity,|daily-cloudcode-pa\.googleapis\.com/m)
 })
