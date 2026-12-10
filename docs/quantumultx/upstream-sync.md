@@ -2,7 +2,7 @@
 
 ## 目标与默认行为
 
-该功能每 **12 小时**审计一次明确选定的 blackmatrix7/ios_rule_script Quantumult X 上游规则。它负责抓取、去重、限定域名归属、比对上次上游摘要、运行本地规则校验，并在有实际变化时更新一个 **待人工审核的 PR**。
+该功能每 **6 小时**审计一次明确选定的 blackmatrix7/ios_rule_script Quantumult X 上游规则。它负责抓取、去重、限定域名归属、比对上次上游摘要、运行本地规则校验，并在有实际变化时更新一个 **待人工审核的 PR**。
 
 - 工作流：[`.github/workflows/qx-upstream-sync.yml`](../../.github/workflows/qx-upstream-sync.yml)
 - 维护脚本：[`scripts/sync-qx-upstreams.mjs`](../../scripts/sync-qx-upstreams.mjs)
@@ -16,11 +16,11 @@
 
 ```yaml
 schedule:
-  - cron: '23 3,15 * * *'
+  - cron: '23 3,9,15,21 * * *'
 workflow_dispatch:
 ```
 
-上述时间为 UTC，每天 03:23 和 15:23；中国标准时间为每天 11:23 和 23:23。GitHub 可能延迟运行，不能把 cron 视为严格实时 SLA。也可到仓库 **Actions → Quantumult X upstream rule sync → Run workflow** 立即触发一次（需选择 main）。
+上述时间为 UTC，每天 03:23、09:23、15:23 和 21:23；中国标准时间为每天 05:23、11:23、17:23 和 23:23。GitHub 可能延迟运行，不能把 cron 视为严格实时 SLA。也可到仓库 **Actions → Quantumult X upstream rule sync → Run workflow** 立即触发一次（需选择 main）。
 
 任务顺序：
 

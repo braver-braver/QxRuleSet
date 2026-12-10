@@ -15,7 +15,6 @@ HOST,dtm.pub,direct
 HOST,guangzhengli.com,direct
 HOST,zeronews.cc,direct
 HOST,qlime.cn,direct
-HOST,vben.pro,direct
 HOST,kuaitie.cloud,direct
 HOST,wangzhongyang.com,direct
 HOST,code.giot.edu.kg,direct
@@ -28,14 +27,12 @@ HOST-SUFFIX,xuanyuan.cloud,direct
 HOST-SUFFIX,xuanyuan.run,direct
 HOST-SUFFIX,dockerproxy.net,direct
 HOST-SUFFIX,app.gointerview.dev,direct
-HOST-SUFFIX,codexcn.com,direct
 HOST-SUFFIX,xeyhub.hf.co,direct
 HOST-SUFFIX,deepwiki.com,direct
 HOST-SUFFIX,clipber.com,direct
 HOST-SUFFIX,agicamp.com,direct
 HOST-SUFFIX,apipay.click,direct
 HOST-SUFFIX,duoke360.com,direct
-HOST-SUFFIX,linux.do,direct
 HOST-SUFFIX,anytokens.cc,direct
 HOST-SUFFIX,jvz.cc,direct
 HOST-SUFFIX,sharedchat.cc,direct
