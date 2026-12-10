@@ -19,7 +19,7 @@
 
 ## 定期上游同步
 
-- GitHub Actions 每天两次检查明确定义的上游：[同步策略与首次启用说明](quantumultx/upstream-sync.md)。
+- GitHub Actions 每六小时检查明确定义的上游：[同步策略与首次启用说明](quantumultx/upstream-sync.md)。
 - `quantumultX/upstreams.json` 只记录可信上游源、受控服务策略与归属域名；自动化不复制广泛 `HOST-KEYWORD`、共享 CDN、固定 IP 或 ASN。
 - 同步器只能修改自己标记的 `QX-UPSTREAM-AUTO` 托管区；手写规则永久保留。自动 PR 必须审查并通过测试，**不自动合并**。
 - `Apple` / `Google` / `Microsoft` 大合集目前只记录上游变更摘要；更多来源需先补覆盖范围、冲突和解析测试，再更新映射。

@@ -1,10 +1,10 @@
 name: Quantumult X upstream rule sync
 
 on:
-  # Twice daily; UTC 03:23 and 15:23 (Beijing 11:23 and 23:23).
-  # Avoid minute 0; GitHub may delay scheduled workflows.
+  # Every six hours; UTC 03:23, 09:23, 15:23 and 21:23.
+  # Off the top of the hour; GitHub may still delay or drop a scheduled run.
   schedule:
-    - cron: '23 3,15 * * *'
+    - cron: '23 3,9,15,21 * * *'
   # Run a first end-to-end sync when the workflow or manifest lands on main.
   push:
     branches:
@@ -25,18 +25,20 @@ concurrency:
 
 jobs:
   curate:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Check out current main
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: true
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
+          package-manager-cache: false
 
       - name: Fetch upstreams and prepare curated rule delta
         run: |
@@ -77,7 +79,7 @@ jobs:
               echo "Refusing to overwrite a branch edited outside this bot." >&2
               exit 1
             fi
-            if [[ "$(git rev-parse HEAD^{tree})" == "$(git rev-parse FETCH_HEAD^{tree})" ]]; then
+            if [[ "$(git rev-parse 'HEAD^{tree}')" == "$(git rev-parse 'FETCH_HEAD^{tree}')" ]]; then
               echo "Bot branch already contains the exact desired tree."
               should_push=false
             fi
@@ -102,3 +104,12 @@ jobs:
             gh pr edit "$pr_number" --body-file "$RUNNER_TEMP/qx-sync-report.md"
           fi
           echo "Review-only upstream PR: $branch" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Summarize a failed sync
+        if: failure()
+        run: |
+          {
+            echo '### Quantumult X upstream sync failed'
+            echo 'Check the failed step before treating this run as a successful refresh.'
+            echo 'This workflow never writes to main; check the bot branch and review PR for any partial update.'
+          } >> "$GITHUB_STEP_SUMMARY"
