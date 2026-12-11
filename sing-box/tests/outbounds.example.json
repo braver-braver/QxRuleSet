@@ -1,0 +1,6 @@
+[
+  { "type": "shadowsocks", "tag": "TW-smoke", "server": "127.0.0.1", "server_port": 8388, "method": "aes-128-gcm", "password": "fixture-not-a-real-proxy" },
+  { "type": "shadowsocks", "tag": "SG-smoke", "server": "127.0.0.1", "server_port": 8388, "method": "aes-128-gcm", "password": "fixture-not-a-real-proxy" },
+  { "type": "shadowsocks", "tag": "JP-smoke", "server": "127.0.0.1", "server_port": 8388, "method": "aes-128-gcm", "password": "fixture-not-a-real-proxy" },
+  { "type": "shadowsocks", "tag": "US-smoke", "server": "127.0.0.1", "server_port": 8388, "method": "aes-128-gcm", "password": "fixture-not-a-real-proxy" }
+]

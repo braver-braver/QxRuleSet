@@ -177,3 +177,30 @@ test("every QXR rule-set and group reference resolves after collisions", () => {
   }
   assert.ok(cfg.rules.includes("GEOSITE,google,QXR · 🔎 Google"));
 });
+
+test("QX macOS policy exceptions precede broad service and GEOIP fallback", () => {
+  const cfg = plain(override.main({}));
+  const find = (domain) => cfg.rules.findIndex((rule) => rule.startsWith("DOMAIN," + domain + ",") ||
+    rule.startsWith("DOMAIN-SUFFIX," + domain + ","));
+  assert.deepEqual(group(cfg, "Antigravity").proxies, ["🇹🇼 台湾", "🇸🇬 新加坡", "🇯🇵 日本", "🇺🇸 美国"]);
+  assert.equal(group(cfg, "🔎 Google").proxies[0], "🇹🇼 台湾");
+  for (const [domain, policy] of Object.entries({
+    "daily-cloudcode-pa.googleapis.com": "Antigravity",
+    "gemini.google.com": "✨ Gemini",
+    "cursor.com": "🇺🇸 美国",
+    "opencode.ai": "🇸🇬 新加坡",
+    "formulae.brew.sh": "Homebrew",
+    "github.io": "🐙 GitHub",
+    "bilivideo.com": "BiliBili 视频",
+  })) {
+    const i = find(domain);
+    assert.ok(i > -1 && cfg.rules[i].endsWith("," + policy), domain);
+    assert.ok(i < cfg.rules.indexOf("GEOIP,CN,DIRECT,no-resolve"), domain);
+  }
+  assert.ok(find("daily-cloudcode-pa.googleapis.com") < find("googleapis.com"));
+  assert.ok(find("gemini.google.com") < find("google.com"));
+  assert.equal(cfg.rules[find("microsoft.com")], "DOMAIN-SUFFIX,microsoft.com,🪟 Microsoft");
+  assert.deepEqual(cfg.dns["nameserver-policy"]["+.qq.com"], ["https://doh.pub/dns-query"]);
+  assert.deepEqual(cfg.dns["nameserver-policy"]["+.cn"], ["https://dns.alidns.com/dns-query"]);
+  assert.ok(cfg.dns.nameserver.some((url) => url.startsWith("https://dns.quad9.net/dns-query#")));
+});
