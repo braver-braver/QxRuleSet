@@ -5,3 +5,10 @@
 quantumultX/*.private.conf
 quantumultX/quantumultX.conf
 quantumultX/private/
+
+# Generated personal subscription profiles (can contain credentials)
+mihomo-input.json
+sing-outbounds.json
+qxr-mihomo.yaml
+qxr-sing-box.json
+qxr-cache.db*

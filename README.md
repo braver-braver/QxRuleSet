@@ -105,5 +105,6 @@ QxRuleSet/
 - [GEO、节点风险线索与策略流量诊断](docs/quantumultx/diagnostics.md)
 - [订阅节点规范化](docs/quantumultx/subscription-normalization.md)
 - [Mihomo / Clash Party（Windows）](docs/mihomo/setup.md)
+- [Mihomo / FlClash 與 sing-box：同步 macOS 分流，不開 TUN](docs/macos-cross-core.md)
 - [HomeProxy](docs/homeproxy.md)
 - [维护约定](docs/maintenance.md)

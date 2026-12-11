@@ -43,12 +43,14 @@ jobs:
       - name: Fetch upstreams and prepare curated rule delta
         run: |
           node scripts/sync-qx-upstreams.mjs --apply --report "$RUNNER_TEMP/qx-sync-report.md"
+          node scripts/sync-qx-macos-cores.mjs
           cat "$RUNNER_TEMP/qx-sync-report.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Validate every QX ruleset and sync safety check
         run: |
           node --check scripts/sync-qx-upstreams.mjs
-          node --test quantumultX/tests/*.test.mjs
+          node scripts/sync-qx-macos-cores.mjs --check
+          node --test quantumultX/tests/*.test.mjs mihomo/tests/*.test.mjs sing-box/tests/*.test.mjs
 
       - name: Open or update one review-only pull request
         env:
@@ -57,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           branch="automation/qx-upstream-sync"
-          git add -- quantumultX/rules/ai quantumultX/rules/services quantumultX/upstream-state.json
+          git add -- quantumultX/rules/ai quantumultX/rules/services quantumultX/upstream-state.json mihomo/clash-party-override.js
 
           # Do not create empty PRs or update bot branches without a real diff.
           if git diff --cached --quiet; then
