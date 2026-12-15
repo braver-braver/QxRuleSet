@@ -1,7 +1,7 @@
 /**
  * QxRuleSet Geo Location Checker v1.0.0
  * Updated: 2026-10-09T10:57:33+08:00
- * [general] geo_location_checker=https://ipwho.is/, <this-script-URL>
+ * [general] geo_location_checker=http://ipwho.is/, <this-script-URL>
  * QX injects $response; this script makes NO additional network requests.
  */
 (function () {
