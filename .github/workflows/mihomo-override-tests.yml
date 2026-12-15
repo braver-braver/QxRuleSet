@@ -7,6 +7,7 @@ on:
       - 'sing-box/**'
       - 'scripts/qx-macos-portable.mjs'
       - 'scripts/sync-qx-macos-cores.mjs'
+      - 'scripts/verify-core-runtime.mjs'
       - 'quantumultX/qx-macos.conf'
       - 'quantumultX/cn.list'
       - 'quantumultX/rules/**'
@@ -21,6 +22,7 @@ on:
       - 'sing-box/**'
       - 'scripts/qx-macos-portable.mjs'
       - 'scripts/sync-qx-macos-cores.mjs'
+      - 'scripts/verify-core-runtime.mjs'
       - 'quantumultX/qx-macos.conf'
       - 'quantumultX/cn.list'
       - 'quantumultX/rules/**'
@@ -36,10 +38,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check JavaScript syntax
-        run: node --check mihomo/clash-party-override.js
+        run: |
+          node --check mihomo/clash-party-override.js
+          node --check mihomo/build-config.mjs
+          node --check mihomo/tests/build-smoke-config.mjs
+          node --check sing-box/build-config.mjs
+          node --check sing-box/tests/build-smoke-configs.mjs
+          node --check scripts/verify-core-runtime.mjs
       - name: Verify the checked-in Mihomo override is current
         run: node scripts/sync-qx-macos-cores.mjs --check
-      - name: Validate the two core configurations
+      - name: Validate core configurations, YAML rules, and cross-core parity
         run: node --test mihomo/tests/*.test.mjs sing-box/tests/*.test.mjs
 
   mihomo-core-smoke:
@@ -48,7 +56,7 @@ jobs:
     timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
-      - name: Build synthetic subscription configs (no real credentials)
+      - name: Build synthetic subscription and runtime configs (no real credentials)
         run: node mihomo/tests/build-smoke-config.mjs "$RUNNER_TEMP/mihomo-test"
       - name: Download pinned official Mihomo and verify release SHA-256
         env:
@@ -60,12 +68,45 @@ jobs:
           gzip --decompress --keep "$RUNNER_TEMP/mihomo.gz"
           mv "$RUNNER_TEMP/mihomo" "$RUNNER_TEMP/mihomo-cli"
           chmod 700 "$RUNNER_TEMP/mihomo-cli"
-      - name: Verify inline and provider subscriptions with Mihomo core
+      - name: Validate inline, provider, unlabeled, and native FlClash profiles with Mihomo core
         run: |
-          for fixture in inline provider; do
-            mkdir -p "$RUNNER_TEMP/mihomo-home-$fixture/ruleset"
-            timeout 90s "$RUNNER_TEMP/mihomo-cli" -t -d "$RUNNER_TEMP/mihomo-home-$fixture" -f "$RUNNER_TEMP/mihomo-test/$fixture.yaml"
+          set -euo pipefail
+          for fixture in inline provider unlabeled native-flclash; do
+            echo "=== mihomo -t: $fixture ==="
+            home="$RUNNER_TEMP/mihomo-home-$fixture"
+            mkdir -p "$home/ruleset"
+            log="$RUNNER_TEMP/mihomo-check-$fixture.log"
+            timeout 90s "$RUNNER_TEMP/mihomo-cli" -t -d "$home" -f "$RUNNER_TEMP/mihomo-test/$fixture.yaml" 2>&1 | tee "$log"
+            if grep -iE 'level=(error|fatal)|deprecated' "$log"; then
+              echo "::error::Mihomo validation emitted error/deprecation for $fixture"
+              exit 1
+            fi
           done
+      - name: Boot Mihomo runtime and verify mixed port, proxy groups, and compiled rules
+        run: |
+          set -euo pipefail
+          home="$RUNNER_TEMP/mihomo-home-runtime"
+          mkdir -p "$home/ruleset"
+          # Reuse geo databases fetched during the inline -t check and stage PR rule files inside home/ruleset.
+          cp -a "$RUNNER_TEMP/mihomo-home-inline/." "$home/" || true
+          cp mihomo/rules/*.yaml "$home/ruleset/"
+          log="$RUNNER_TEMP/mihomo-runtime.log"
+          "$RUNNER_TEMP/mihomo-cli" -d "$home" -f "$RUNNER_TEMP/mihomo-test/runtime.yaml" >"$log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          if ! node scripts/verify-core-runtime.mjs mihomo "http://127.0.0.1:19090" "synthetic-ci-secret" 17890; then
+            echo "=== Mihomo runtime log ==="
+            cat "$log"
+            exit 1
+          fi
+          kill "$pid" 2>/dev/null || true
+          wait "$pid" 2>/dev/null || true
+          trap - EXIT
+          if grep -iE 'level=fatal|parse config|rule-provider.*error|deprecated' "$log"; then
+            echo "=== Mihomo runtime log ==="
+            cat "$log"
+            exit 1
+          fi
 
   sing-box-core-smoke:
     runs-on: ubuntu-latest
@@ -73,15 +114,63 @@ jobs:
     timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
-      - name: Verify sing-box config with pinned official core
+      - name: Download pinned official sing-box and verify release SHA-256
         env:
           SING_BOX_URL: https://github.com/SagerNet/sing-box/releases/download/v1.14.8/sing-box-1.14.8-linux-amd64.tar.gz
           SING_BOX_SHA256: 6e8f1df4be5a483351e55a2e6ab24e21b7a2c804d2d787a7899c7a969ee9f9b7
-          QXR_API_SECRET: synthetic-ci-secret
         run: |
           set -euo pipefail
           curl --fail --location --silent --show-error --retry 3 --max-time 90 "$SING_BOX_URL" -o "$RUNNER_TEMP/sing-box.tar.gz"
           echo "$SING_BOX_SHA256  $RUNNER_TEMP/sing-box.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/sing-box.tar.gz" -C "$RUNNER_TEMP"
-          node sing-box/build-config.mjs sing-box/tests/outbounds.example.json "$RUNNER_TEMP/sing-box.json"
-          "$RUNNER_TEMP/sing-box-1.14.8-linux-amd64/sing-box" check -c "$RUNNER_TEMP/sing-box.json"
+      - name: Build and check multi-scenario sing-box configs (fail on warnings/deprecations)
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/sing-box-1.14.8-linux-amd64/sing-box"
+          node sing-box/tests/build-smoke-configs.mjs "$RUNNER_TEMP/sing-box-test"
+          for fixture in default-no-api default-with-api full-regions unlabeled-fail-closed; do
+            echo "=== sing-box check: $fixture ==="
+            log="$RUNNER_TEMP/sing-box-check-$fixture.log"
+            "$bin" check -c "$RUNNER_TEMP/sing-box-test/$fixture.json" 2>&1 | tee "$log"
+            if grep -iE '\b(WARN|ERROR|FATAL)\b|deprecated' "$log"; then
+              echo "::error::sing-box check emitted warning/deprecation for $fixture"
+              exit 1
+            fi
+          done
+      - name: Verify remote SRS rule-sets and boot sing-box runtime
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/sing-box-1.14.8-linux-amd64/sing-box"
+          srs_dir="$RUNNER_TEMP/sing-box-srs"
+          mkdir -p "$srs_dir"
+          # Extract and verify every remote rule_set URL declared by the production config.
+          node -e '
+            const fs = require("node:fs");
+            const cfg = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            for (const rs of cfg.route.rule_set || []) {
+              if (rs.type === "remote") console.log(`${rs.tag}\t${rs.url}`);
+            }
+          ' "$RUNNER_TEMP/sing-box-test/default-with-api.json" | while IFS=$'\t' read -r tag url; do
+            echo "Downloading rule_set $tag from $url"
+            curl --fail --location --silent --show-error --retry 3 --max-time 60 "$url" -o "$srs_dir/$tag.srs"
+            test -s "$srs_dir/$tag.srs"
+          done
+          node sing-box/tests/build-smoke-configs.mjs "$RUNNER_TEMP/sing-box-runtime-dir" --srs-dir "$srs_dir"
+          "$bin" check -c "$RUNNER_TEMP/sing-box-runtime-dir/runtime.json"
+          log="$RUNNER_TEMP/sing-box-runtime.log"
+          "$bin" run -c "$RUNNER_TEMP/sing-box-runtime-dir/runtime.json" >"$log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          if ! node scripts/verify-core-runtime.mjs sing-box "http://127.0.0.1:9098" "synthetic-ci-secret" 7898; then
+            echo "=== sing-box runtime log ==="
+            cat "$log"
+            exit 1
+          fi
+          kill "$pid" 2>/dev/null || true
+          wait "$pid" 2>/dev/null || true
+          trap - EXIT
+          if grep -iE '\bFATAL\b|deprecated' "$log"; then
+            echo "=== sing-box runtime log ==="
+            cat "$log"
+            exit 1
+          fi
