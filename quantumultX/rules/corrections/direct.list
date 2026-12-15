@@ -59,3 +59,10 @@ HOST,gia.jd.com,direct
 HOST,img-x.jd.com,direct
 HOST,policy.jd.com,direct
 HOST-SUFFIX,d.meituan.net,direct
+
+# Domestic unbreak (vetted from Matrix-io Unbreak against real device logs)
+HOST,analytics.95516.com,direct
+HOST,bdtj.tagtic.cn,direct
+HOST,dizhensubao.getui.com,direct
+HOST,msg.umeng.com,direct
+HOST,msg.umengcloud.com,direct

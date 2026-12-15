@@ -1,0 +1,25 @@
+## Steam CN Direct (game downloads, China CDN and connection managers)
+## version: 0.1.0
+## updated: 2026-12-15
+## Loaded ahead of steam.list with force-policy=direct so bulk Steam downloads stay direct.
+
+HOST-SUFFIX,cm.steampowered.com,direct
+HOST-SUFFIX,steamcontent.com,direct
+HOST-SUFFIX,steamusercontent.com,direct
+HOST-SUFFIX,steamchina.com,direct
+
+# BEGIN QX-UPSTREAM-AUTO blackmatrix7 (do not edit)
+HOST,csgo.wmsj.cn,direct
+HOST,dl.steam.clngaa.com,direct
+HOST,dl.steam.ksyna.com,direct
+HOST,dota2.wmsj.cn,direct
+HOST,gstore.val.manlaxy.com,direct
+HOST,st.dl.bscstorage.net,direct
+HOST,st.dl.eccdnx.com,direct
+HOST,st.dl.pinyuncloud.com,direct
+HOST,steampipe.steamcontent.tnkjmec.com,direct
+HOST,steampowered.com.8686c.com,direct
+HOST,steamstatic.com.8686c.com,direct
+HOST,wmsjsteam.com,direct
+HOST,xz.pphimalayanrt.com,direct
+# END QX-UPSTREAM-AUTO blackmatrix7

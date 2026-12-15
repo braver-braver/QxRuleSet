@@ -8,3 +8,14 @@ HOST-SUFFIX,steamcommunity.com,全球策略
 HOST-SUFFIX,steamstatic.com,全球策略
 HOST,steamcommunity-a.akamaihd.net,全球策略
 HOST-SUFFIX,steam-chat.com,全球策略
+
+# BEGIN QX-UPSTREAM-AUTO blackmatrix7 (do not edit)
+HOST,steambroadcast.akamaized.net,全球策略
+HOST-SUFFIX,steamgames.com,全球策略
+HOST,steampipe.akamaized.net,全球策略
+HOST-SUFFIX,steamstat.us,全球策略
+HOST,steamstore-a.akamaihd.net,全球策略
+HOST,steamusercontent-a.akamaihd.net,全球策略
+HOST,steamuserimages-a.akamaihd.net,全球策略
+HOST-SUFFIX,valvesoftware.com,全球策略
+# END QX-UPSTREAM-AUTO blackmatrix7
