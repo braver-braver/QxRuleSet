@@ -1,0 +1,53 @@
+name: Adblock4limbo quiet upstream check
+on:
+  schedule:
+    - cron: '41 2,8,14,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adblock4limbo-quiet-check
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Build quiet variant from a single upstream commit
+        id: candidate
+        run: |
+          node --test quantumultX/tests/adblock4limbo-quiet.test.mjs
+          source="$RUNNER_TEMP/limbo-source"
+          candidate="$RUNNER_TEMP/limbo-candidate"
+          git clone --depth 1 --branch main https://github.com/limbopro/Adblock4limbo.git "$source"
+          revision="$(git -C "$source" rev-parse HEAD)"
+          printf 'Upstream: `%s`\n' "$revision" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/sync-adblock4limbo.mjs "$source" "$candidate"
+          status=0
+          diff -qr quantumultX/rewrites/vendor/adblock4limbo "$candidate" || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo 'No artifact changes.' >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$status" -eq 1 ]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+            printf '%s\n' "$revision" > "$candidate/UPSTREAM_COMMIT"
+            echo 'Review the candidate artifact. Nothing was pushed or published.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            exit "$status"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.candidate.outputs.changed == 'true'
+        with:
+          name: adblock4limbo-quiet-candidate
+          path: ${{ runner.temp }}/limbo-candidate
+          if-no-files-found: error
+          retention-days: 7
