@@ -14,6 +14,7 @@ on:
       - 'quantumultX/upstreams.json'
       - 'quantumultX/upstream-state.json'
       - 'scripts/sync-qx-upstreams.mjs'
+      - 'scripts/check-qx-profile.mjs'
       - '.github/workflows/qx-upstream-sync.yml'
       - '.github/workflows/quantumultx-policy-tests.yml'
   push:
@@ -33,6 +34,7 @@ on:
       - 'quantumultX/upstreams.json'
       - 'quantumultX/upstream-state.json'
       - 'scripts/sync-qx-upstreams.mjs'
+      - 'scripts/check-qx-profile.mjs'
       - '.github/workflows/qx-upstream-sync.yml'
       - '.github/workflows/quantumultx-policy-tests.yml'
   workflow_dispatch:
@@ -49,4 +51,5 @@ jobs:
       - name: Validate Quantumult X policy tree and failover defaults
         run: |
           node --check scripts/sync-qx-upstreams.mjs
+          node --check scripts/check-qx-profile.mjs
           node --test quantumultX/tests/*.test.mjs

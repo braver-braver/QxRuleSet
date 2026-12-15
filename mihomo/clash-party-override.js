@@ -12,7 +12,7 @@ const RULE_BASE =
 
 // BEGIN generated QX macOS rules
 const MACOS = {
-"version":"2026.12.15.1",
+"version":"2026.12.15.2",
 "antigravity":["tw","sg","jp","us"],
 "routes":[
   ["host-suffix","github.io","github"],
@@ -743,7 +743,6 @@ const MACOS = {
   ["host-suffix","smtcdns.net","bilibili"]
 ],
 "dns":[
-  ["*.cn","https://dns.alidns.com/dns-query"],
   ["qq.com","https://doh.pub/dns-query"],
   ["*.qq.com","https://doh.pub/dns-query"],
   ["tencent.com","https://doh.pub/dns-query"],
@@ -849,7 +848,8 @@ const MACOS = {
   ["sptcc.com","https://dns.alidns.com/dns-query"],
   ["*.sptcc.com","https://dns.alidns.com/dns-query"],
   ["icloud.com.cn","https://doh.pub/dns-query"],
-  ["*.icloud.com.cn","https://doh.pub/dns-query"]
+  ["*.icloud.com.cn","https://doh.pub/dns-query"],
+  ["*.cn","https://dns.alidns.com/dns-query"]
 ],
 "defaultDns":["https://dns.google/dns-query","https://dns.quad9.net/dns-query"]
 };

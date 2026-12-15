@@ -21,9 +21,15 @@ test('global default resolvers use Google and Quad9 concurrently, not AliDNS', (
   assert.ok(dns.includes('prefer-doh3'))
 })
 
-test('CN top-level domain is bound to AliDNS without changing global DNS', () => {
-  assert.ok(doh.includes('doh-server = /*.cn/https://dns.alidns.com/dns-query'))
+test('CN top-level domain is bound to AliDNS after specific .cn rules and before global DoH', () => {
+  const cnIndex = doh.indexOf('doh-server = /*.cn/https://dns.alidns.com/dns-query')
+  const icloudCnIndex = doh.indexOf('doh-server = /*.icloud.com.cn/https://doh.pub/dns-query')
+  const globalIndex = doh.indexOf('doh-server = https://dns.google/dns-query, https://dns.quad9.net/dns-query')
+  assert.ok(cnIndex >= 0, 'missing /*.cn/ rule')
+  assert.ok(icloudCnIndex >= 0 && icloudCnIndex < cnIndex, 'specific .cn rules must precede /*.cn/')
+  assert.ok(globalIndex > cnIndex, 'global fallback DoH must come after scoped rules')
   assert.ok(!dns.some(s => /^server\s*=/.test(s)), 'plain unscoped DNS cannot be a DoH fallback')
+  assert.match(config, /^geo_location_checker=http:\/\/ipwho\.is\//m)
 })
 
 test('curated domestic services retain root and wildcard DoH bindings', () => {
