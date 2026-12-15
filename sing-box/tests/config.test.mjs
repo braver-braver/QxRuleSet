@@ -39,13 +39,15 @@ test("scoped rules beat their broad provider categories", () => {
     "demo.github.io": "github",
     "builds.dotnet.microsoft.com": "microsoft",
     "store.steampowered.com": "global",
-    "download.steamcontent.com": "global",
+    "cm.steampowered.com": "direct",
+    "download.steamcontent.com": "direct",
     "foo.bilivideo.com": "bilibili-video",
     "google.cn": "direct",
     "foo.google.cn": "direct",
   })) assert.equal(route(conf, host).outbound, "qxr-" + expected, host);
-  assert.ok(!conf.route.rules.some((r) => r.domain_suffix?.includes("steamcontent.com")),
-    "Steam store rule must not include download CDN (unmatched requests still take final)");
+  const steamCdnRule = conf.route.rules.find((r) => r.domain_suffix?.includes("steamcontent.com"));
+  assert.equal(steamCdnRule?.outbound, "qxr-direct",
+    "Steam download CDN must route directly via steam-cn.list, not global proxy");
 });
 
 test("all exact and wildcard DNS bindings from the macOS source stay effective", () => {
