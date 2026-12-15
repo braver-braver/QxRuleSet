@@ -87,8 +87,9 @@ jobs:
           set -euo pipefail
           home="$RUNNER_TEMP/mihomo-home-runtime"
           mkdir -p "$home/ruleset"
-          # Reuse geo databases fetched during the inline -t check to avoid duplicate downloads.
+          # Reuse geo databases fetched during the inline -t check and stage PR rule files inside home/ruleset.
           cp -a "$RUNNER_TEMP/mihomo-home-inline/." "$home/" || true
+          cp mihomo/rules/*.yaml "$home/ruleset/"
           log="$RUNNER_TEMP/mihomo-runtime.log"
           "$RUNNER_TEMP/mihomo-cli" -d "$home" -f "$RUNNER_TEMP/mihomo-test/runtime.yaml" >"$log" 2>&1 &
           pid=$!

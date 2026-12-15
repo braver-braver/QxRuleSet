@@ -132,7 +132,7 @@ for (const [providerName, provider] of Object.entries(runtime["rule-providers"] 
       type: "file",
       behavior: provider.behavior,
       format: provider.format || "yaml",
-      path: join(repoRoot, "mihomo/rules", file),
+      path: `./ruleset/${file}`,
     };
   }
 }
