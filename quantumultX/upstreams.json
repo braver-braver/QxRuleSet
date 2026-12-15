@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "description": "Curated blackmatrix7 upstreams; domain-only, ownership-gated PR sync; broad Apple/Google/Microsoft are audit-only.",
+  "description": "Curated blackmatrix7 and Centralmatrix3/Matrix-io upstreams; domain-only, ownership-gated PR sync; broad Apple/Google/Microsoft/Unbreak are audit-only.",
   "sources": [
     {
       "name": "GitHub",
@@ -126,10 +126,13 @@
         "clau.de",
         "claudeusercontent.com",
         "claudemcpclient.com",
-        "claudemcpcontent.com"
+        "claudemcpcontent.com",
+        "anthropic.auth0.com",
+        "anthropic-com.ghost.io",
+        "servd-anthropic-website.b-cdn.net"
       ],
-      "minRules": 2,
-      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Claude/Claude.list"
+      "minRules": 5,
+      "url": "https://raw.githubusercontent.com/Centralmatrix3/Matrix-io/master/Ruleset/QuantumultX/Claude.list"
     },
     {
       "name": "Gemini",
@@ -148,6 +151,113 @@
       ],
       "minRules": 5,
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/Gemini/Gemini.list"
+    },
+    {
+      "name": "SteamCN",
+      "mode": "sync",
+      "target": "quantumultX/rules/services/steam-cn.list",
+      "policy": "direct",
+      "allowSuffixes": [
+        "steamcontent.com",
+        "steamusercontent.com",
+        "steamchina.com",
+        "cm.steampowered.com",
+        "dl.steam.clngaa.com",
+        "dl.steam.ksyna.com",
+        "st.dl.bscstorage.net",
+        "st.dl.eccdnx.com",
+        "st.dl.pinyuncloud.com",
+        "xz.pphimalayanrt.com",
+        "wmsjsteam.com",
+        "steampowered.com.8686c.com",
+        "steamstatic.com.8686c.com",
+        "steampipe.steamcontent.tnkjmec.com",
+        "csgo.wmsj.cn",
+        "dota2.wmsj.cn",
+        "gstore.val.manlaxy.com"
+      ],
+      "minRules": 10,
+      "url": "https://raw.githubusercontent.com/Centralmatrix3/Matrix-io/master/Ruleset/QuantumultX/SteamCN.list"
+    },
+    {
+      "name": "Steam",
+      "mode": "sync",
+      "target": "quantumultX/rules/services/steam.list",
+      "policy": "全球策略",
+      "allowSuffixes": [
+        "steampowered.com",
+        "steamcommunity.com",
+        "steamstatic.com",
+        "steamgames.com",
+        "steam-chat.com",
+        "steamstat.us",
+        "valvesoftware.com",
+        "steamcommunity-a.akamaihd.net",
+        "steamstore-a.akamaihd.net",
+        "steamuserimages-a.akamaihd.net",
+        "steamusercontent-a.akamaihd.net",
+        "steambroadcast.akamaized.net",
+        "steampipe.akamaized.net"
+      ],
+      "minRules": 10,
+      "url": "https://raw.githubusercontent.com/Centralmatrix3/Matrix-io/master/Ruleset/QuantumultX/Steam.list"
+    },
+    {
+      "name": "Vercel",
+      "mode": "sync",
+      "target": "quantumultX/rules/services/vercel.list",
+      "policy": "全球策略",
+      "allowSuffixes": [
+        "vercel.app",
+        "vercel.com",
+        "vercel-dns.com",
+        "vercel-analytics.com",
+        "vercel-insights.com",
+        "vercel-status.com",
+        "vercel.blog",
+        "vercel.events",
+        "vercel.link",
+        "vercel.live",
+        "vercel.pub",
+        "vercel.sh",
+        "vercel.store",
+        "nextjs.org",
+        "turborepo.org",
+        "now.sh",
+        "zeit.co",
+        "zeit.sh",
+        "zeitworld.com",
+        "zeit-world.com",
+        "zeit-world.net",
+        "zeit-world.org",
+        "zeit-world.co.uk"
+      ],
+      "minRules": 10,
+      "url": "https://raw.githubusercontent.com/Centralmatrix3/Matrix-io/master/Ruleset/QuantumultX/Vercel.list"
+    },
+    {
+      "name": "Docker",
+      "mode": "sync",
+      "target": "quantumultX/rules/services/docker.list",
+      "policy": "全球策略",
+      "allowSuffixes": [
+        "docker.com",
+        "docker.io",
+        "dockerhub.com",
+        "compose-spec.io",
+        "d1q6f0aelx0por.cloudfront.net",
+        "d2wy8f7a9ursnm.cloudfront.net",
+        "d36jcksde1wxzq.cloudfront.net"
+      ],
+      "minRules": 5,
+      "url": "https://raw.githubusercontent.com/Centralmatrix3/Matrix-io/master/Ruleset/QuantumultX/Docker.list"
+    },
+    {
+      "name": "Unbreak",
+      "mode": "audit",
+      "target": "quantumultX/rules/corrections/direct.list",
+      "minRules": 20,
+      "url": "https://raw.githubusercontent.com/Centralmatrix3/Matrix-io/master/Ruleset/QuantumultX/Unbreak.list"
     },
     {
       "name": "Apple",

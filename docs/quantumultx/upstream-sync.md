@@ -2,7 +2,7 @@
 
 ## 目标与默认行为
 
-该功能每 **6 小时**审计一次明确选定的 blackmatrix7/ios_rule_script Quantumult X 上游规则。它负责抓取、去重、限定域名归属、比对上次上游摘要、运行本地规则校验，并在有实际变化时更新一个 **待人工审核的 PR**。
+该功能定时审计明确选定的 `blackmatrix7/ios_rule_script` 与 `Centralmatrix3/Matrix-io` Quantumult X 上游规则。它负责抓取、去重、限定域名归属、比对上次上游摘要、运行本地规则校验，并在有实际变化时更新一个 **待人工审核的 PR**。
 
 - 工作流：[`.github/workflows/qx-upstream-sync.yml`](../../.github/workflows/qx-upstream-sync.yml)
 - 维护脚本：[`scripts/sync-qx-upstreams.mjs`](../../scripts/sync-qx-upstreams.mjs)
@@ -24,7 +24,7 @@ workflow_dispatch:
 
 任务顺序：
 
-1. 从官方 `raw.githubusercontent.com/blackmatrix7/ios_rule_script` 获取指定的上游文件，限制 HTTPS、仓库路径、文件大小及最少规则数量；请求失败则整次运行失败，不提交部分结果。
+1. 从官方 `raw.githubusercontent.com/blackmatrix7/ios_rule_script` 与 `raw.githubusercontent.com/Centralmatrix3/Matrix-io` 获取指定的轻量上游文件，限制 HTTPS、仓库路径、文件大小及最少规则数量；请求失败则整次运行失败，不提交部分结果。
 2. 只采纳 `HOST` / `HOST-SUFFIX`，且必须在该服务专属的 `allowSuffixes` 内。拒绝关键词、固定 IP、ASN、User-Agent、通配符、未知域名以及其他策略已占用的域名范围。
 3. 原有人工规则始终原样保留；脚本只重新生成自己标记的托管块，避免覆盖自维护的端点、优先级和特例。
 4. 更新上游 SHA-256 内容摘要。即使监控类上游只有内部内容变化，也能在变更 PR 中提醒维护者审查。
@@ -39,8 +39,10 @@ workflow_dispatch:
 | Bilibili | 只纳入 Bilibili 自有域名；不擅自扩大 PCDN/IP/第三方 CDN 范围 |
 | YouTube | YouTube、ytimg、googlevideo 等已明确归属的域名；不自动添加通用 Google CDN |
 | Spotify | 只纳入 Spotify 自有域名；共享 CDN 需单独审查 |
-| OpenAI / Claude / Gemini | 保持三个服务的策略隔离；不自动代理共享 Cloudflare/Auth0/Stripe/Google 基础设施 |
-| Apple / Google / Microsoft | **仅记录上游 SHA-256 和域名规则数量变化**，不自动复制上千条跨产品域名 |
+| OpenAI / Claude / Gemini | 保持三个服务的策略隔离（其中 Claude 追踪日更活跃的 Matrix-io）；不自动代理共享 Cloudflare/Auth0/Stripe/Google 基础设施 |
+| SteamCN / Steam | Matrix-io 双层同步：下载 CDN 与连接管理优先 `direct`，商店与社区走 `全球策略`，过滤无关第三方游戏商城 |
+| Vercel / Docker | Matrix-io 轻量同步：覆盖常用开发者平台与镜像分发域，归入 `全球策略` |
+| Apple / Google / Microsoft / Unbreak | **仅记录上游 SHA-256 和域名规则数量变化**，不自动复制上千条跨产品域名或海外直连规则 |
 
 当前自维护的 Apple 更新、Apple TV、AI 应用更新、GitHub Pages 优先、Bilibili 视频 CDN、可选 PCDN、广告及纠错规则继续人工维护。**不要把大体积上游合集直接当作自己的单一全局规则集。**
 

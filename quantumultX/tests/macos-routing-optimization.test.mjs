@@ -107,7 +107,13 @@ test('macOS mounts Grok and Steam, uses sticky US failover for Cursor, and avoid
   const grokPolicy = policy.find(x => x.startsWith('static=Grok服务, '))
   assert.ok(grokPolicy && !grokPolicy.includes('香港'), 'Grok policy should exclude HK')
   assert.ok(remote.some(x => x.includes('/rules/ai/grok.list,') && x.includes('force-policy=Grok服务')))
+  assert.ok(remote.some(x => x.includes('/rules/services/steam-cn.list,') && x.includes('force-policy=direct')))
   assert.ok(remote.some(x => x.includes('/rules/services/steam.list,') && x.includes('force-policy=全球策略')))
+  assert.ok(remote.findIndex(x => x.includes('/rules/services/steam-cn.list,')) <
+    remote.findIndex(x => x.includes('/rules/services/steam.list,')))
+  assert.ok(remote.some(x => x.includes('/rules/services/vercel.list,') && x.includes('force-policy=全球策略')))
+  assert.ok(remote.some(x => x.includes('/rules/services/docker.list,') && x.includes('force-policy=全球策略')))
+  assert.match(mac, /^dns_exclusion_list=.*\*\.cmbchina\.com/m)
   assert.ok(local.includes('host-suffix, cursor.com, 🇺🇸 美国顺选·健康'))
   assert.ok(local.includes('host-suffix, tabbit.ai, 全球策略'))
 

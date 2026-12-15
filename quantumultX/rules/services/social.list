@@ -42,12 +42,16 @@ HOST-SUFFIX,telegram.org,社交媒体
 HOST-SUFFIX,telegram.me,社交媒体
 HOST-SUFFIX,t.me,社交媒体
 HOST-SUFFIX,telegra.ph,社交媒体
+HOST-SUFFIX,telesco.pe,社交媒体
+HOST-SUFFIX,tdesktop.com,社交媒体
 IP-CIDR,91.108.4.0/22,社交媒体,no-resolve
 IP-CIDR,91.108.8.0/22,社交媒体,no-resolve
 IP-CIDR,91.108.12.0/22,社交媒体,no-resolve
 IP-CIDR,91.108.16.0/22,社交媒体,no-resolve
 IP-CIDR,91.108.20.0/22,社交媒体,no-resolve
 IP-CIDR,91.108.56.0/22,社交媒体,no-resolve
+IP-CIDR,95.161.64.0/20,社交媒体,no-resolve
+IP-CIDR,109.239.140.0/24,社交媒体,no-resolve
 IP-CIDR,149.154.160.0/20,社交媒体,no-resolve
 
 # Bluesky

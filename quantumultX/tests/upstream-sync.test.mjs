@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  BEGIN, END, validHostname, parseDomainRule, parseDomainRules,
+  BEGIN, END, detectApprovedProvider, validHostname, parseDomainRule, parseDomainRules,
   stripManaged, covers, overlaps, reconcileTarget, syncUpstreams
 } from '../../scripts/sync-qx-upstreams.mjs'
 
@@ -183,6 +183,24 @@ test('untrusted upstream URL is rejected without fetching', async () => {
   } finally { await rm(f.root, { recursive: true, force: true }) }
 })
 
+test('approved providers accept blackmatrix7 and Centralmatrix3/Matrix-io paths only', () => {
+  assert.equal(detectApprovedProvider(
+    'https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/QuantumultX/GitHub/GitHub.list',
+    'GitHub'), 'blackmatrix7')
+  assert.equal(detectApprovedProvider(
+    'https://raw.githubusercontent.com/Centralmatrix3/Matrix-io/master/Ruleset/QuantumultX/Vercel.list',
+    'Vercel'), 'matrix-io')
+  assert.equal(detectApprovedProvider(
+    'https://raw.githubusercontent.com/Centralmatrix3/Matrix-io/master/Ruleset/QuantumultX/Other.list',
+    'Vercel'), null)
+  assert.equal(detectApprovedProvider(
+    'https://raw.githubusercontent.com/Centralmatrix3/Matrix-io/master/Ruleset/QuantumultX/Advertising.list?raw=1',
+    'Advertising'), null)
+  assert.equal(detectApprovedProvider(
+    'https://evil.example/Centralmatrix3/Matrix-io/master/Ruleset/QuantumultX/Vercel.list',
+    'Vercel'), null)
+})
+
 test('all real manifest targets have unique paths, trusted sources and explicit allowed suffixes', async () => {
   const path = new URL('../upstreams.json', import.meta.url)
   const manifest = JSON.parse(await readFile(path, 'utf8'))
@@ -191,8 +209,8 @@ test('all real manifest targets have unique paths, trusted sources and explicit 
   for (const entry of manifest.sources) {
     assert.ok(!names.has(entry.name), entry.name)
     names.add(entry.name)
-    assert.ok(entry.url.startsWith(
-      'https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/'))
+    assert.ok(detectApprovedProvider(entry.url, entry.name),
+      'unapproved upstream URL for ' + entry.name + ': ' + entry.url)
     if (entry.mode === 'sync') {
       assert.ok(!paths.has(entry.target), entry.target)
       paths.add(entry.target)
@@ -201,5 +219,5 @@ test('all real manifest targets have unique paths, trusted sources and explicit 
       assert.ok(entry.minRules >= 2)
     }
   }
-  assert.ok(paths.size >= 7, 'not enough maintained service sources')
+  assert.ok(paths.size >= 11, 'not enough maintained service sources')
 })

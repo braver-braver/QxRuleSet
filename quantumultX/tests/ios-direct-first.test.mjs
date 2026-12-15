@@ -69,7 +69,10 @@ test('blacklist still routes explicit overseas services via their policy groups'
     ['antigravity.list', '海外AI'],
     ['youtube.list', '油管服务'],
     ['social.list', '社交媒体'],
+    ['steam-cn.list', 'direct'],
     ['steam.list', '全球策略'],
+    ['vercel.list', '全球策略'],
+    ['docker.list', '全球策略'],
     ['bilibili-video.list', 'BiliBili视频']
   ])
   for (const [file, policy] of required) {
@@ -82,6 +85,10 @@ test('blacklist still routes explicit overseas services via their policy groups'
     'domestic Bilibili keeps direct as its default candidate')
   assert.ok(policies.some(p => p.startsWith('static=苹果服务, direct,')),
     'domestic Apple uses a direct-first group')
+  assert.ok(remote.findIndex(s => s.includes('/steam-cn.list,')) <
+    remote.findIndex(s => s.includes('/steam.list,')),
+    'steam-cn.list must precede steam.list so downloads stay direct')
+  assert.match(iOS, /^dns_exclusion_list=.*\*\.cmbchina\.com/m)
   assert.ok(!remote.some(s => s.includes('/cn.list,')),
     'iOS uses final,direct and does not need the macOS developer cn.list whitelist')
   for (const keyword of ['github.com', 'chatgpt.com', 'youtube.com', 'claude.ai', 'grok.com', 'antigravity.google.com']) {

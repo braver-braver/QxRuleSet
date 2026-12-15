@@ -1,0 +1,15 @@
+## Docker Hub & CLI
+## version: 0.1.0
+## updated: 2026-12-15
+## Loaded with force-policy=全球策略. Additional domains are synced via GitHub Actions from Centralmatrix3/Matrix-io.
+
+HOST-SUFFIX,docker.com,全球策略
+HOST-SUFFIX,docker.io,全球策略
+HOST-SUFFIX,dockerhub.com,全球策略
+
+# BEGIN QX-UPSTREAM-AUTO blackmatrix7 (do not edit)
+HOST-SUFFIX,compose-spec.io,全球策略
+HOST,d1q6f0aelx0por.cloudfront.net,全球策略
+HOST,d2wy8f7a9ursnm.cloudfront.net,全球策略
+HOST,d36jcksde1wxzq.cloudfront.net,全球策略
+# END QX-UPSTREAM-AUTO blackmatrix7

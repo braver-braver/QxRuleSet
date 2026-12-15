@@ -1,0 +1,31 @@
+## Vercel / Next.js / Turborepo
+## version: 0.1.0
+## updated: 2026-12-15
+## Loaded with force-policy=全球策略. Additional domains are synced via GitHub Actions from Centralmatrix3/Matrix-io.
+
+HOST-SUFFIX,vercel.app,全球策略
+HOST-SUFFIX,vercel.com,全球策略
+HOST-SUFFIX,nextjs.org,全球策略
+HOST-SUFFIX,turborepo.org,全球策略
+
+# BEGIN QX-UPSTREAM-AUTO blackmatrix7 (do not edit)
+HOST-SUFFIX,now.sh,全球策略
+HOST-SUFFIX,vercel-analytics.com,全球策略
+HOST-SUFFIX,vercel-dns.com,全球策略
+HOST-SUFFIX,vercel-insights.com,全球策略
+HOST-SUFFIX,vercel-status.com,全球策略
+HOST-SUFFIX,vercel.blog,全球策略
+HOST-SUFFIX,vercel.events,全球策略
+HOST-SUFFIX,vercel.link,全球策略
+HOST-SUFFIX,vercel.live,全球策略
+HOST-SUFFIX,vercel.pub,全球策略
+HOST-SUFFIX,vercel.sh,全球策略
+HOST-SUFFIX,vercel.store,全球策略
+HOST-SUFFIX,zeit-world.co.uk,全球策略
+HOST-SUFFIX,zeit-world.com,全球策略
+HOST-SUFFIX,zeit-world.net,全球策略
+HOST-SUFFIX,zeit-world.org,全球策略
+HOST-SUFFIX,zeit.co,全球策略
+HOST-SUFFIX,zeit.sh,全球策略
+HOST-SUFFIX,zeitworld.com,全球策略
+# END QX-UPSTREAM-AUTO blackmatrix7

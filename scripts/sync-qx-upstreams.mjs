@@ -13,7 +13,22 @@ export const END = '# END QX-UPSTREAM-AUTO blackmatrix7'
 const STATE_PATH = 'quantumultX/upstream-state.json'
 const MANIFEST_PATH = 'quantumultX/upstreams.json'
 const acceptedTypes = new Set(['HOST', 'HOST-SUFFIX'])
-const upstreamPath = /^\/blackmatrix7\/ios_rule_script\/master\/rule\/QuantumultX\/([A-Za-z]+)\/([A-Za-z]+)\.list$/
+const blackmatrixPath = /^\/blackmatrix7\/ios_rule_script\/master\/rule\/QuantumultX\/([A-Za-z]+)\/([A-Za-z]+)\.list$/
+const matrixIoPath = /^\/Centralmatrix3\/Matrix-io\/master\/Ruleset\/QuantumultX\/([A-Za-z]+)\.list$/
+
+export function detectApprovedProvider(urlString, name) {
+  let url
+  try { url = new URL(urlString) } catch { return null }
+  if (url.protocol !== 'https:' || url.hostname !== 'raw.githubusercontent.com' ||
+      url.username || url.password || url.search || url.hash) {
+    return null
+  }
+  const bm = url.pathname.match(blackmatrixPath)
+  if (bm && bm[1] === name && bm[2] === name) return 'blackmatrix7'
+  const mx = url.pathname.match(matrixIoPath)
+  if (mx && mx[1] === name) return 'matrix-io'
+  return null
+}
 
 export function validHostname(value) {
   if (typeof value !== 'string' || value.length > 253) return false
@@ -120,13 +135,9 @@ function validateManifest(manifest) {
       throw new Error('Invalid source metadata')
     }
     names.add(item.name)
-    let url
-    try { url = new URL(item.url) } catch { throw new Error('Invalid upstream URL') }
-    const match = url.pathname.match(upstreamPath)
-    if (url.protocol !== 'https:' || url.hostname !== 'raw.githubusercontent.com' ||
-        url.username || url.password || url.search || url.hash ||
-        !match || match[1] !== item.name || match[2] !== item.name) {
-      throw new Error('Upstream URL outside approved blackmatrix7 paths: ' + item.name)
+    const provider = detectApprovedProvider(item.url, item.name)
+    if (!provider) {
+      throw new Error('Upstream URL outside approved blackmatrix7/matrix-io paths: ' + item.name)
     }
     if (item.mode === 'sync') {
       if (!/^quantumultX\/rules\/(ai|services)\/[a-z-]+\.list$/.test(item.target || '') ||
@@ -226,12 +237,13 @@ export async function syncUpstreams({
       if (result.content !== existing) changes.push({ path: entry.target, content: result.content })
       for (const rule of result.managed) otherRules.push(rule)
     }
+    const provider = detectApprovedProvider(entry.url, entry.name)
     nextState.sources[entry.name] = {
-      sha256: digest, mode: entry.mode,
+      sha256: digest, mode: entry.mode, provider,
       domainRules: rules.length,
       managed, blocked
     }
-    summaries.push({ name: entry.name, mode: entry.mode, sourceChanged: changed,
+    summaries.push({ name: entry.name, provider, mode: entry.mode, sourceChanged: changed,
       domainRules: rules.length, managed, blocked })
   }
   if (totalManaged > 160) throw new Error('Total auto-managed rule safety cap exceeded')
@@ -251,12 +263,12 @@ export async function syncUpstreams({
   const report = [
     '# Quantumult X 上游规则同步',
     '',
-    '来源：blackmatrix7/ios_rule_script 的 Quantumult X 规则；仅域名、限定服务归属的候选进入自动管理区。',
+    '来源：blackmatrix7/ios_rule_script 与 Centralmatrix3/Matrix-io 的 Quantumult X 规则；仅域名、限定服务归属的候选进入自动管理区。',
     '大范围共享域名、关键词、IP/ASN、User-Agent 和高风险规则均不自动导入。',
     '',
-    '| 来源 | 模式 | 上游域名规则 | 自动管理 | 跨策略冲突跳过 | 上游内容变化 |',
-    '| --- | --- | ---: | ---: | ---: | --- |',
-    ...summaries.map(item => '| ' + item.name + ' | ' +
+    '| 来源 | 提供方 | 模式 | 上游域名规则 | 自动管理 | 跨策略冲突跳过 | 上游内容变化 |',
+    '| --- | --- | --- | ---: | ---: | ---: | --- |',
+    ...summaries.map(item => '| ' + item.name + ' | ' + item.provider + ' | ' +
       (item.mode === 'sync' ? '候选同步' : '仅审计') + ' | ' +
       item.domainRules + ' | ' + item.managed + ' | ' + item.blocked + ' | ' +
       (item.sourceChanged ? '是' : '否') + ' |'),
