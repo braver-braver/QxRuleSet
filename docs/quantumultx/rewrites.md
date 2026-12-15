@@ -8,7 +8,7 @@
 ## 决策
 
 - **核心分流与所有可选 Rewrite 解耦**：默认无 MITM、无 HTTPS body 脚本。
-- **保留上游**：WeatherKit；Adblock4limbo（仅作为可选资源，默认关闭；注意其大范围 hostname）。
+- **保留上游**：WeatherKit；Adblock4limbo 的過濾清單，加上本倉庫的無提示 Rewrite（可選，預設關閉）。
 - **只重写可稳定审计的少量功能**：本仓库新增 `quantumultX/rewrites/common/google-redirect.conf`，默认关闭。
 - **暂不引入**：自托管“指南针定位解锁”、Slidebox Pro 和大规模开屏广告包等未完成独立实测的功能。BiliBili、微博、高德仅新增**单接口实验模块**，一律默认关闭，不代表已验证生效。
 - **不复制未核实授权的源代码**：对微博/高德/BiliBili，只在实际请求样本、App 版本和授权条件明确后重新实现最小拦截或 JSON 净化。
@@ -28,7 +28,7 @@
 | 微博净化 | 已开启 | `ddgksf2013/Rewrite/AdBlock/WeiboAds.conf` 存在；2025-12 更新 | 不 Fork 大脚本；仅提供 ad/preload 单接口实验模块 |
 | 高德地图净化 | 已开启 | `ddgksf2013/Rewrite/AdBlock/AmapAds.conf` 存在；外部 JS 含混淆实现 | 不复制混淆脚本；仅提供 splash_screen 单接口实验模块 |
 | Google 中国域名跳转 | 已开启 | 简单规则可独立重写和测试 | **自维护**；新模块默认关闭 |
-| Adblock4limbo 网页净化 | 已开启 | 官方仓库 2026-10-06 更新；包含大量非广告站点 hostname | 保留上游，默认关闭；不要无差别 MITM |
+| Adblock4limbo 网页净化 | 已开启 | 官方仓库 2026-10-06 更新；包含大量非广告站点 hostname | 維護無提示版，預設關閉；不要無差別 MITM |
 | Spotify 部分 Premium 增强 | 已关闭 | `app2smile/rules/module/spotify.conf` 存在，但服务端/客户端兼容性无法静态证明 | 继续关闭；不列入默认模板 |
 | YouTube 去广告 | 已关闭 | `ddgksf2013/Rewrite/AdBlock/YoutubeAds.conf` 存在；依赖 Maasea 脚本 | 继续关闭；按需单测 |
 | 闲鱼净化 | 已关闭 | `ddgksf2013/Rewrite/AdBlock/GoofishAds.conf` 存在 | 不默认集成 |
@@ -117,3 +117,18 @@ node --test quantumultX/rewrites/tests/rewrite-patterns.test.mjs
 - [app2smile/rules](https://github.com/app2smile/rules) — 没有把部分会员增强功能引入默认模板。
 
 授权不确定时，基于实际合法观测到的接口行为编写新的、最小的实现，且保留来源说明；若未获得源文件复制授权，不提交其原始代码。
+
+## Adblock4limbo 無提示版（可選，預設關閉）
+
+保留上游 QX 規則、MIT 授權和網頁腳本注入；差異只在注入兩個位置的同一段 CSS，
+隱藏首次啟用的全螢幕提示、關閉後的 toast 和指引箭頭。右下角導航本身、隱私保護
+與原有廣告規則不改。不要同時啟用上游 Rewrite 和無提示版。
+
+上游檢查每六小時執行，從單一上游 commit 生成候選，驗證腳本語法和提示的識別標記；
+有差異才上傳候選 artifact，不自動推送、合併或上線。如果上游更改提示標記或引入新腳本
+來源，檢查會停止，待人工檢視。同步保留上游動態載入的資源；它們不由此 workflow 重新發布。
+本機重建：`node scripts/sync-adblock4limbo.mjs <上游 Git checkout>`。
+首次快照：上游 `b19a10d3d39fd6ac936761ee32acedfb2fae4301`。
+
+此模組需要 HTTPS MITM。上游會移除命中 HTML 回應的 CSP 與部分安全標頭，並載入遠端 JS；
+無提示版不改這些既有行為。建議只在需要的網站使用，不在登入、金融等敏感站點啟用。

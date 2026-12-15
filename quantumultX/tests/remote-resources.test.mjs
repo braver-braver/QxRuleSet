@@ -8,7 +8,7 @@ const root = new URL('../', import.meta.url)
 const upstreamFilter =
   'https://raw.githubusercontent.com/limbopro/Adblock4limbo/main/QuantumultX/rule/Adblock4limbo.list'
 const upstreamRewrite =
-  'https://raw.githubusercontent.com/limbopro/Adblock4limbo/main/QuantumultX/rewrite/Adblock4limbo.conf'
+  'https://raw.githubusercontent.com/braver-braver/QxRuleSet/refs/heads/main/quantumultX/rewrites/vendor/adblock4limbo/Adblock4limbo.conf'
 const nativeKinds = new Set([
   'HOST', 'HOST-SUFFIX', 'HOST-KEYWORD', 'HOST-WILDCARD', 'IP-CIDR',
   'IP6-CIDR', 'GEOIP', 'IP-ASN', 'USER-AGENT'
