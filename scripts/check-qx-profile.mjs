@@ -234,12 +234,14 @@ export function auditProfile(text) {
   }
 
   for (const item of sections.get("filter_local") || []) {
-    const parts = item.text
-      .split(",")
-      .map((p) => p.trim())
-      .filter((p) => !/^via-interface\s*=/i.test(p));
+    const parts = item.text.split(",").map((p) => p.trim());
     if (parts.length < 2) continue;
-    const policy = parts[parts.length - 1];
+    const ruleType = parts[0].toLowerCase();
+    // Quantumult X grammar:
+    //   final, <policy>[, options...]
+    //   <type>, <pattern>, <policy>[, no-resolve][, via-interface=...]
+    const policy = ruleType === "final" ? parts[1] : parts[2];
+    if (!policy) continue;
     if (!declaredPolicies.has(policy) && !declaredPolicies.has(policy.toLowerCase())) {
       errors.push({
         code: "UNKNOWN_POLICY",

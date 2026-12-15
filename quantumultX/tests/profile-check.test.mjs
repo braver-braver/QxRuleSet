@@ -129,3 +129,20 @@ hostname = h
   assert.ok(result.errors.some((e) => e.code === "STRAY_HEADER_LINE"));
   assert.ok(result.errors.some((e) => e.code === "UNKNOWN_POLICY"));
 });
+
+test("accepts four-field IP rules with trailing options such as no-resolve and via-interface", () => {
+  const sample = `
+[policy]
+static=ValidPolicy, direct, proxy
+[filter_local]
+IP-CIDR, 101.32.104.4/32, direct, no-resolve
+ip6-cidr, fe80::/10, ValidPolicy, no-resolve, via-interface=en0
+final, direct
+[mitm]
+passphrase = p
+p12 = b
+hostname = h
+`;
+  const result = auditProfile(sample);
+  assert.deepEqual(result.errors, []);
+});
