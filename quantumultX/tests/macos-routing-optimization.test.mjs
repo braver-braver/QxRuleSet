@@ -114,6 +114,9 @@ test('macOS mounts Grok and Steam, uses sticky US failover for Cursor, and avoid
   assert.ok(remote.some(x => x.includes('/rules/services/vercel.list,') && x.includes('force-policy=全球策略')))
   assert.ok(remote.some(x => x.includes('/rules/services/docker.list,') && x.includes('force-policy=全球策略')))
   assert.match(mac, /^dns_exclusion_list=.*\*\.cmbchina\.com/m)
+  const googlePolicy = policy.find(x => x.startsWith('static=谷歌服务, '))
+  assert.ok(googlePolicy && googlePolicy.startsWith('static=谷歌服务, 🇨🇳 台湾顺选·健康, 🌍 跨区顺选·健康,'),
+    'macOS Google services should default to non-HK Taiwan failover for Gemini/Antigravity OAuth alignment')
   assert.ok(local.includes('host-suffix, cursor.com, 🇺🇸 美国顺选·健康'))
   assert.ok(local.includes('host-suffix, tabbit.ai, 全球策略'))
 

@@ -141,6 +141,7 @@
       "policy": "Gemini",
       "allowSuffixes": [
         "gemini.google.com",
+        "bard.google.com",
         "ai.google.dev",
         "makersuite.google.com",
         "generativelanguage.googleapis.com",

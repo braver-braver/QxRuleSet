@@ -223,10 +223,15 @@ for (let i = 0; i < files.length; i++) {
 
 test("both templates keep consistent cross-region failover definitions", () => {
   const [ios, mac] = files.map(loadPolicies);
-  const sharedNames = [BACKUP, ...AUTOMATIC, ...MANUAL_BACKUP];
+  const sharedNames = [BACKUP, ...AUTOMATIC, "全球策略"];
   for (const name of sharedNames) {
     assert.equal(groupOf(ios, name).line, groupOf(mac, name).line, name);
   }
+  // macOS Google services default to non-HK Taiwan failover to align with Gemini.app / Antigravity OAuth,
+  // while retaining cross-region failover as the second candidate.
+  assert.equal(candidates(groupOf(mac, "谷歌服务", "static"))[0], "🇨🇳 台湾顺选·健康");
+  assert.equal(candidates(groupOf(mac, "谷歌服务", "static"))[1], BACKUP);
+  assert.equal(candidates(groupOf(ios, "谷歌服务", "static"))[1], BACKUP);
   assert.ok(!ios.groups.has("AI应用更新"), "iOS should not inherit macOS app updater group");
   assert.ok(ios.groups.has("海外AI"), "iOS exposes one shared overseas AI policy");
   assert.ok(!mac.groups.has("海外AI"), "macOS keeps independently selected AI exits");

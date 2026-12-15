@@ -1,12 +1,18 @@
 # macOS QxRuleSet：独立固定 AI 出口与 Homebrew 分流
 
-适用模板：`quantumultX/qx-macos.conf` **2026.12.10.1**。仓库模板不会自动修改已经导入的私人 Profile。
+适用模板：`quantumultX/qx-macos.conf` **2026.12.15.1**。仓库模板不会自动修改已经导入的私人 Profile。
 
 ## 默认分流
 
 macOS 保留 `final, proxy`，区别于 iOS 的 `final, direct`。继续保留国内 GEOIP/远端直连规则，以及 Google、Bing、Apple/iCloud 的大陆域名直连例外。
 
 `formulae.brew.sh` 使用 `Homebrew服务`，默认 `direct`，可手动选择新加坡、美国健康组或 `proxy`。直连失败不自动重放请求；`ghcr.io` 仍使用 GitHub 分流。
+
+## 2026.12.15.1 Google OAuth 对齐与上游轻量同步
+
+- **谷歌服务避开默认香港节点**：`谷歌服务` 首选由包含香港节点的 `🏕 地区优选·延迟` 调整为 `🇨🇳 台湾顺选·健康`（保留 `🌍 跨区顺选·健康` 为第二候补），与 `Antigravity`、`Gemini.app` 的 Google OAuth / 附件出口保持同区，避免跨区登录异常。
+- **精简上游自动同步**：通过 GitHub Actions 定期从 `Centralmatrix3/Matrix-io` 仅同步高价值轻量清单：`SteamCN`（`direct`，位于 `Steam` 之前防下载绕路）、`Steam`、`Vercel`、`Docker`、`Claude`，并对 `Unbreak` 做仅审计跟踪；不同步 MB 级巨量合集。
+- **金融排除与规则补全**：`dns_exclusion_list` 新增 `*.cmbchina.com`；`gemini.list` 补充 `bard.google.com`；`direct.list` / `social.list` / `apple.list` 补齐实测高频小缺口。
 
 ## 2026.12.10.1 DNS 与规则对齐优化
 
