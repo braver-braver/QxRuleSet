@@ -38,8 +38,23 @@ export function render({ conf, loader, helper, license }) {
     const marker = 'const ' + position + '_INJECTION_BASE = `\n'
     loader = once(loader, marker, marker + quietStyle + '\n')
   }
+  loader = once(
+    loader,
+    "        if (typeof body !== 'string') {",
+    "        if (!body) { $done({}); return; }\n        if (typeof body !== 'string') {"
+  )
+  loader = once(
+    loader,
+    'console.log(`[Adblock4limbo] Injecting domain-specific CSS: ${domainCSS_URL}`);',
+    '// [quiet] console.log(`[Adblock4limbo] Injecting domain-specific CSS: ${domainCSS_URL}`);'
+  )
+  loader = once(
+    loader,
+    'console.log(`[Adblock4limbo] Ignored non-standard hostname or IP: ${hostname}`);',
+    '// [quiet] console.log(`[Adblock4limbo] Ignored non-standard hostname or IP: ${hostname}`);'
+  )
   if ((loader.match(/\$done\(/g) ?? []).length < 2) throw new Error('QX response handler not found')
-  const quietLoader = '// Upstream: limbopro/Adblock4limbo (MIT; see LICENSE). Local change: hide the first-run notice.\n' +
+  const quietLoader = '// Upstream: limbopro/Adblock4limbo (MIT; see LICENSE). Local change: hide the first-run notice, guard empty body, quiet routine logs.\n' +
     loader.trimEnd() + '\n'
   new Script(quietLoader, { filename: 'Adblock4limbo.js' }) // parse only; never run downloaded code
   return {

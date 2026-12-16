@@ -102,6 +102,7 @@ export function auditProfile(text) {
   const dnsItems = sections.get("dns") || [];
   let firstGlobalLine = null;
   let wildcardCnLine = null;
+  let warnedScopedDohPub = false;
   const seenWildcards = [];
 
   for (const item of dnsItems) {
@@ -130,6 +131,20 @@ export function auditProfile(text) {
     }
 
     const pattern = scoped[1].trim().toLowerCase();
+    const targetUrl = scoped[2].trim();
+    if (
+      directive === "doh-server" &&
+      !warnedScopedDohPub &&
+      /^https:\/\/(?:doh\.pub|1\.12\.12\.12|120\.53\.53\.53)\//i.test(targetUrl)
+    ) {
+      warnedScopedDohPub = true;
+      warnings.push({
+        code: "DNS_SCOPED_SINGLE_DOHPUB",
+        severity: "warning",
+        line: item.line,
+        message: `第 ${item.line} 行定向 DNS 规则 (/${pattern}/) 单点绑定了 DNSPod DoH (${targetUrl})；Quantumult X 定向规则无备用上游，实测 DNSPod 在突发查询下易返回 HTTP 429 导致解析直接失败，建议移除单点绑定并统一走全局双厂商并发 IP-DoH。`,
+      });
+    }
     if (firstGlobalLine !== null) {
       warnings.push({
         code: "DNS_GLOBAL_BEFORE_SCOPED",

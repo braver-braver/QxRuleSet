@@ -1,4 +1,4 @@
-// Upstream: limbopro/Adblock4limbo (MIT; see LICENSE). Local change: hide the first-run notice.
+// Upstream: limbopro/Adblock4limbo (MIT; see LICENSE). Local change: hide the first-run notice, guard empty body, quiet routine logs.
 /**
  * Adblock4limbo - Web Ad Removal Script
  * Author: limbopro
@@ -171,6 +171,7 @@ function main() {
         }
 
         // 2. 确保 body 是字符串
+        if (!body) { $done({}); return; }
         if (typeof body !== 'string') {
             try {
                 // Surge 有时返回 Buffer，尝试转码
@@ -208,9 +209,9 @@ function main() {
             domainCSS_Injection = `<link rel="stylesheet" href="${domainCSS_URL}" type="text/css" />\n`;
             const domainCSS_URLbyHand = `https://limbopro.com/CSS/limbopro.${domain}.css`;
             domainCSS_Injection_byHand = `<link rel="stylesheet" href="${domainCSS_URLbyHand}" type="text/css" />\n`;
-            console.log(`[Adblock4limbo] Injecting domain-specific CSS: ${domainCSS_URL}`);
+            // [quiet] console.log(`[Adblock4limbo] Injecting domain-specific CSS: ${domainCSS_URL}`);
         } else if (hostname) {
-            console.log(`[Adblock4limbo] Ignored non-standard hostname or IP: ${hostname}`);
+            // [quiet] console.log(`[Adblock4limbo] Ignored non-standard hostname or IP: ${hostname}`);
         }
 
         // 动态组合最终的注入内容

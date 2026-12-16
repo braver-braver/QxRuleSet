@@ -61,7 +61,7 @@ export function readMacos() {
       destination.push([kind, value, policy]);
     }
   }
-  const dns = [];
+  const scopedDns = [];
   let qxDefaultDns;
   for (const line of section(source, "dns")) {
     if (["no-ipv6", "no-system", "prefer-doh3"].includes(line)) continue;
@@ -70,16 +70,39 @@ export function readMacos() {
     if (content.startsWith("/")) {
       const [, pattern, url] = content.match(/^\/([^/]+)\/(https:\/\/\S+)$/) || [];
       if (!pattern) throw Error(`Invalid DNS binding: ${line}`);
-      dns.push([pattern, url]);
+      scopedDns.push([pattern, url]);
     } else {
       qxDefaultDns = content.split(/,\s*/);
     }
   }
   if (!qxDefaultDns?.length) throw Error("Missing default DoH servers");
   // Unlike Quantumult X (whose [dns] always queries directly over the local NIC
-  // and therefore uses reachable domestic IP-DoH), Mihomo and sing-box route
-  // foreign DoH through the proxy tunnel, so they keep Google + Quad9 DoH.
+  // and therefore uses global dual-vendor domestic IP-DoH without single-point
+  // scoped bindings), Mihomo and sing-box route foreign defaultDns through the
+  // proxy tunnel, so they still need domestic domain split-DNS bindings.
   const defaultDns = ["https://dns.google/dns-query", "https://dns.quad9.net/dns-query"];
+  const portableDomesticDns = [
+    ...([
+      "qq.com", "tencent.com", "tencentwm.com", "myqcloud.com", "weixin.com",
+      "jd.com", "360buyimg.com", "bilibili.com", "hdslb.com", "163.com", "netease.com",
+      "meituan.net", "meituan.com", "dianping.com", "sankuai.com",
+      "mi.com", "xiaomiwear.com",
+      "xiaohongshu.com", "xhscdn.com", "douyin.com", "douyinpic.com", "zijieapi.com", "volccdn.com",
+      "pinduoduo.com", "douban.com", "doubanio.com",
+      "cmbchina.com", "95516.com", "ceair.com", "huazhu.com", "qunar.com", "qunarzz.com",
+      "xiaojukeji.com", "umetrip.com", "manmanbuy.com",
+      "icloud.com.cn",
+    ].flatMap((d) => [[d, "https://doh.pub/dns-query"], [`*.${d}`, "https://doh.pub/dns-query"]])),
+    ...([
+      "alicdn.com", "aliyun.com", "aliyuncs.com", "taobao.com", "tmall.com",
+      "alipay.com", "alipayobjects.com", "amap.com", "autonavi.com", "umeng.com",
+      "baidu.com", "bdstatic.com", "bcebos.com", "bdimg.com", "baidupcs.com",
+      "eshimin.com", "sptcc.com",
+    ].flatMap((d) => [[d, "https://dns.alidns.com/dns-query"], [`*.${d}`, "https://dns.alidns.com/dns-query"]])),
+    ["*.cn", "https://dns.alidns.com/dns-query"],
+  ];
+  const seenDns = new Set(scopedDns.map(([pattern]) => pattern));
+  const dns = [...scopedDns, ...portableDomesticDns.filter(([pattern]) => !seenDns.has(pattern))];
   const line = section(source, "policy").find((row) => /^static\s*=\s*Antigravity,/.test(row));
   if (!line) throw Error("Missing Antigravity policy");
   const regions = { "台湾": "tw", "新加坡": "sg", "日本": "jp", "美国": "us" };

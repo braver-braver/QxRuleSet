@@ -55,7 +55,7 @@ test("allows airport-specific .cn DNS before /*.cn/ and domestic IP-DoH last", (
 geo_location_checker=http://ipwho.is/, https://example.com/geo.js
 [dns]
 doh-server = /*.huaweidns.cn/https://sh.14dns.com:44443/dns-query
-doh-server = /icloud.com.cn/https://doh.pub/dns-query
+doh-server = /icloud.com.cn/https://dns.alidns.com/dns-query
 doh-server = /*.cn/https://dns.alidns.com/dns-query
 doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query
 [mitm]
@@ -80,6 +80,22 @@ hostname = h
 `;
   const result = auditProfile(sample);
   assert.ok(result.warnings.some((w) => w.code === "DNS_OVERSEAS_DIRECT_DOH"));
+});
+
+test("warns when a scoped doh-server single-binds DNSPod (doh.pub) without concurrent fallback", () => {
+  const sample = `
+[dns]
+doh-server = /jd.com/https://doh.pub/dns-query
+doh-server = /meituan.com/https://doh.pub/dns-query
+doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query
+[mitm]
+passphrase = p
+p12 = b
+hostname = h
+`;
+  const result = auditProfile(sample);
+  const dohPubWarnings = result.warnings.filter((w) => w.code === "DNS_SCOPED_SINGLE_DOHPUB");
+  assert.equal(dohPubWarnings.length, 1, "should warn once for single-point scoped doh.pub");
 });
 
 test("warns when global DoH appears before scoped DNS rules", () => {
