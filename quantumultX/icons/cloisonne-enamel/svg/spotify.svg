@@ -1,18 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
 <defs>
-  <linearGradient id="bg" x1="12%" y1="6%" x2="88%" y2="94%">
+  <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
     <stop offset="0%" stop-color="#2EB278"/>
-    <stop offset="52%" stop-color="#188254"/>
-    <stop offset="100%" stop-color="#0E5236"/>
+    <stop offset="100%" stop-color="#188254"/>
   </linearGradient>
-  <radialGradient id="sheen" cx="28%" cy="14%" r="64%">
-    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.20"/>
-    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-  </radialGradient>
 </defs>
 <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
-<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#sheen)"/>
-<rect x="2.6" y="2.6" width="58.8" height="58.8" rx="14.4" fill="none" stroke="#083724" stroke-width="1.2" stroke-opacity="0.50"/>
-<rect x="5" y="5" width="54" height="54" rx="12" fill="none" stroke="#A7F3D0" stroke-width="1" stroke-opacity="0.24"/>
-<g transform="translate(0 1.4)" opacity="0.22"><circle cx="32" cy="32" r="17.5" fill="rgba(255,255,255,0.20)" stroke="#FCF9F2" stroke-width="2.6"/><path d="M21.5 26.2c6.8-2.4 15.2-1.8 21.2 1.6M23.2 33c5.6-1.9 12.6-1.4 17.6 1.4M25.2 39.4c4.3-1.4 9.6-1 13.6 1.1" fill="none" stroke="#FCF9F2" stroke-width="3.3" stroke-linecap="round"/></g><circle cx="32" cy="32" r="17.5" fill="rgba(255,255,255,0.20)" stroke="#FCF9F2" stroke-width="2.6"/><path d="M21.5 26.2c6.8-2.4 15.2-1.8 21.2 1.6M23.2 33c5.6-1.9 12.6-1.4 17.6 1.4M25.2 39.4c4.3-1.4 9.6-1 13.6 1.1" fill="none" stroke="#FCF9F2" stroke-width="3.3" stroke-linecap="round"/><path d="M21.5 26.2c6.8-2.4 15.2-1.8 21.2 1.6" fill="none" stroke="#A9F5D0" stroke-width="3.3" stroke-linecap="round"/>
+<circle cx="32" cy="32" r="17.5" fill="rgba(255,255,255,0.20)" stroke="#FCF9F2" stroke-width="2.6"/><path d="M21.5 26.2c6.8-2.4 15.2-1.8 21.2 1.6M23.2 33c5.6-1.9 12.6-1.4 17.6 1.4M25.2 39.4c4.3-1.4 9.6-1 13.6 1.1" fill="none" stroke="#FCF9F2" stroke-width="3.3" stroke-linecap="round"/><path d="M21.5 26.2c6.8-2.4 15.2-1.8 21.2 1.6" fill="none" stroke="#A9F5D0" stroke-width="3.3" stroke-linecap="round"/>
 </svg>

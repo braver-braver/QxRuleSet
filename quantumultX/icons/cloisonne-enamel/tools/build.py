@@ -374,62 +374,52 @@ def glyph_art(name, fg, accent, is_light):
 
 def build_svg(ident, meta):
     glaze = meta["glaze"]
-    c1, c2, c3, outer_rim, inner_wire, fg, accent, is_light = GLAZES[glaze]
+    c1, c2, c3, outer_rim, _inner_wire, fg, accent, is_light = GLAZES[glaze]
     emblem = meta["glyph"]
 
-    wire_opacity = "0.42" if is_light else "0.24"
-    spec_opacity = "0.45" if is_light else "0.20"
-    rim_opacity = "0.75" if is_light else "0.50"
+    # Clean iOS 12 style: pure 2-stop flat-luminous squircle, zero skeuomorphic gloss/bevel/drop-shadow.
+    # Light ceramic tiles keep a whisper-thin hairline so they stay defined on white Light Mode lists.
+    rim = (
+        f'<rect x="2.5" y="2.5" width="59" height="59" rx="14.5" fill="none" stroke="{outer_rim}" stroke-width="1" stroke-opacity="0.55"/>'
+        if is_light
+        else ""
+    )
 
     if emblem.startswith("region:"):
         _, code, mode = emblem.split(":")
-        # Crisp bold vector monogram centered in upper-middle band
         ch1, ch2 = code[0], code[1]
         monogram = (
-            f'<g fill="none" stroke="{fg}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'
+            f'<g fill="none" stroke="{fg}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">'
             f'<path transform="translate(17.0 16.5) scale(1.12 1.12)" d="{LETTERS[ch1]}"/>'
             f'<path transform="translate(34.2 16.5) scale(1.12 1.12)" d="{LETTERS[ch2]}"/>'
             f'</g>'
         )
-        shadow = f'<g transform="translate(0 1.5)" opacity="0.22">{monogram.replace(fg, "#000000")}</g>'
-
-        # Distinct bottom bar: left register lines + right jewel status badge (health=mint check, latency=gold bolt)
         if mode == "health":
             badge = (
                 f'<path d="M15 47.5h13" fill="none" stroke="{fg}" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round"/>'
-                f'<rect x="34" y="40.5" width="16" height="13.5" rx="6.75" fill="#0A1818" fill-opacity="0.48" stroke="#8CF2CE" stroke-opacity="0.65" stroke-width="1.2"/>'
-                f'<path d="M38.6 47.4 41.1 49.9 45.8 44.8" fill="none" stroke="#8CF2CE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+                f'<rect x="34" y="40.5" width="16" height="13.5" rx="6.75" fill="#000000" fill-opacity="0.26"/>'
+                f'<path d="M38.6 47.4 41.1 49.9 45.8 44.8" fill="none" stroke="#8CF2CE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
             )
         else:
             badge = (
-                f'<path d="M15 49.5v-3.5M19.5 49.5v-5.5M24 49.5v-7.5" fill="none" stroke="{fg}" stroke-opacity="0.52" stroke-width="2.1" stroke-linecap="round"/>'
-                f'<rect x="34" y="40.5" width="16" height="13.5" rx="6.75" fill="#1D1508" fill-opacity="0.52" stroke="#FFD873" stroke-opacity="0.72" stroke-width="1.2"/>'
+                f'<path d="M15 49.5v-3.5M19.5 49.5v-5.5M24 49.5v-7.5" fill="none" stroke="{fg}" stroke-opacity="0.50" stroke-width="2.1" stroke-linecap="round"/>'
+                f'<rect x="34" y="40.5" width="16" height="13.5" rx="6.75" fill="#000000" fill-opacity="0.26"/>'
                 f'<path d="M43.2 42.6 39.4 47.5h3.2l-1.4 4.4 4.2-5.2h-3.1Z" fill="#FFD873"/>'
             )
-        content = shadow + monogram + badge
+        content = monogram + badge
     else:
-        sh_raw, main_raw = glyph_art(emblem, fg, accent, is_light)
-        sh_opacity = "0.10" if is_light else "0.22"
-        shadow = f'<g transform="translate(0 1.4)" opacity="{sh_opacity}">{sh_raw}</g>'
-        content = shadow + main_raw
+        _sh_raw, main_raw = glyph_art(emblem, fg, accent, is_light)
+        content = main_raw
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
 <defs>
-  <linearGradient id="bg" x1="12%" y1="6%" x2="88%" y2="94%">
+  <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
     <stop offset="0%" stop-color="{c1}"/>
-    <stop offset="52%" stop-color="{c2}"/>
-    <stop offset="100%" stop-color="{c3}"/>
+    <stop offset="100%" stop-color="{c2}"/>
   </linearGradient>
-  <radialGradient id="sheen" cx="28%" cy="14%" r="64%">
-    <stop offset="0%" stop-color="#ffffff" stop-opacity="{spec_opacity}"/>
-    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-  </radialGradient>
 </defs>
 <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
-<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#sheen)"/>
-<rect x="2.6" y="2.6" width="58.8" height="58.8" rx="14.4" fill="none" stroke="{outer_rim}" stroke-width="1.2" stroke-opacity="{rim_opacity}"/>
-<rect x="5" y="5" width="54" height="54" rx="12" fill="none" stroke="{inner_wire}" stroke-width="1" stroke-opacity="{wire_opacity}"/>
-{content}
+{rim}{content}
 </svg>
 '''
 

@@ -1,18 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
 <defs>
-  <linearGradient id="bg" x1="12%" y1="6%" x2="88%" y2="94%">
+  <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
     <stop offset="0%" stop-color="#6A56DE"/>
-    <stop offset="52%" stop-color="#4635A8"/>
-    <stop offset="100%" stop-color="#271C6C"/>
+    <stop offset="100%" stop-color="#4635A8"/>
   </linearGradient>
-  <radialGradient id="sheen" cx="28%" cy="14%" r="64%">
-    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.20"/>
-    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-  </radialGradient>
 </defs>
 <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
-<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#sheen)"/>
-<rect x="2.6" y="2.6" width="58.8" height="58.8" rx="14.4" fill="none" stroke="#1A124C" stroke-width="1.2" stroke-opacity="0.50"/>
-<rect x="5" y="5" width="54" height="54" rx="12" fill="none" stroke="#DDD6FE" stroke-width="1" stroke-opacity="0.24"/>
-<g transform="translate(0 1.4)" opacity="0.22"><path d="M32 14 47.5 23v18L32 50 16.5 41V23Z" fill="rgba(255,255,255,0.20)" stroke="#FCF9F2" stroke-width="3.2" stroke-linejoin="round"/><path d="M16.5 23 32 32l15.5-9M32 32v18" fill="none" stroke="#FCF9F2" stroke-width="2.8" stroke-linejoin="round"/></g><path d="M32 14 47.5 23v18L32 50 16.5 41V23Z" fill="rgba(255,255,255,0.20)" stroke="#FCF9F2" stroke-width="3.2" stroke-linejoin="round"/><path d="M16.5 23 32 32l15.5-9M32 32v18" fill="none" stroke="#FCF9F2" stroke-width="2.8" stroke-linejoin="round"/><circle cx="32" cy="32" r="3.4" fill="#F6D48B"/>
+<path d="M32 14 47.5 23v18L32 50 16.5 41V23Z" fill="rgba(255,255,255,0.20)" stroke="#FCF9F2" stroke-width="3.2" stroke-linejoin="round"/><path d="M16.5 23 32 32l15.5-9M32 32v18" fill="none" stroke="#FCF9F2" stroke-width="2.8" stroke-linejoin="round"/><circle cx="32" cy="32" r="3.4" fill="#F6D48B"/>
 </svg>

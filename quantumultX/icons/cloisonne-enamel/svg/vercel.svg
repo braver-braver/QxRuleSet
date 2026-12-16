@@ -1,18 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
 <defs>
-  <linearGradient id="bg" x1="12%" y1="6%" x2="88%" y2="94%">
+  <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
     <stop offset="0%" stop-color="#FFFDF8"/>
-    <stop offset="52%" stop-color="#F4EFE2"/>
-    <stop offset="100%" stop-color="#E3DAC5"/>
+    <stop offset="100%" stop-color="#F4EFE2"/>
   </linearGradient>
-  <radialGradient id="sheen" cx="28%" cy="14%" r="64%">
-    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
-    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-  </radialGradient>
 </defs>
 <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
-<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#sheen)"/>
-<rect x="2.6" y="2.6" width="58.8" height="58.8" rx="14.4" fill="none" stroke="#C2B8A1" stroke-width="1.2" stroke-opacity="0.75"/>
-<rect x="5" y="5" width="54" height="54" rx="12" fill="none" stroke="#C6A464" stroke-width="1" stroke-opacity="0.42"/>
-<g transform="translate(0 1.4)" opacity="0.10"><path d="M32 16 49.5 45.5H14.5Z" fill="#1D2330"/></g><path d="M32 16 49.5 45.5H14.5Z" fill="#1D2330"/><path d="M21 50.5h22" fill="none" stroke="#C6A464" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="2.5" y="2.5" width="59" height="59" rx="14.5" fill="none" stroke="#C2B8A1" stroke-width="1" stroke-opacity="0.55"/><path d="M32 16 49.5 45.5H14.5Z" fill="#1D2330"/><path d="M21 50.5h22" fill="none" stroke="#C6A464" stroke-width="2.6" stroke-linecap="round"/>
 </svg>

@@ -1,18 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
 <defs>
-  <linearGradient id="bg" x1="12%" y1="6%" x2="88%" y2="94%">
+  <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
     <stop offset="0%" stop-color="#EDA436"/>
-    <stop offset="52%" stop-color="#C77419"/>
-    <stop offset="100%" stop-color="#8B4A0D"/>
+    <stop offset="100%" stop-color="#C77419"/>
   </linearGradient>
-  <radialGradient id="sheen" cx="28%" cy="14%" r="64%">
-    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.20"/>
-    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-  </radialGradient>
 </defs>
 <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
-<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#sheen)"/>
-<rect x="2.6" y="2.6" width="58.8" height="58.8" rx="14.4" fill="none" stroke="#603107" stroke-width="1.2" stroke-opacity="0.50"/>
-<rect x="5" y="5" width="54" height="54" rx="12" fill="none" stroke="#FEF08A" stroke-width="1" stroke-opacity="0.24"/>
-<g transform="translate(0 1.4)" opacity="0.22"><path d="M23.5 21.5v21M23.5 33.5h8.5a9.5 9.5 0 0 0 9.5-9.5v-2.5" fill="none" stroke="#FFFDF7" stroke-width="3.8" stroke-linecap="round"/><circle cx="23.5" cy="18.5" r="4.5" fill="#FFFDF7"/><circle cx="23.5" cy="45.5" r="4.5" fill="#FFFDF7"/><circle cx="41.5" cy="19.5" r="4.5" fill="#FEF08A"/></g><path d="M23.5 21.5v21M23.5 33.5h8.5a9.5 9.5 0 0 0 9.5-9.5v-2.5" fill="none" stroke="#FFFDF7" stroke-width="3.8" stroke-linecap="round"/><circle cx="23.5" cy="18.5" r="4.5" fill="#FFFDF7"/><circle cx="23.5" cy="45.5" r="4.5" fill="#FFFDF7"/><circle cx="41.5" cy="19.5" r="4.5" fill="#FEF08A"/><circle cx="23.5" cy="18.5" r="1.8" fill="#A65E14"/><circle cx="23.5" cy="45.5" r="1.8" fill="#A65E14"/><circle cx="41.5" cy="19.5" r="1.8" fill="#A65E14"/>
+<path d="M23.5 21.5v21M23.5 33.5h8.5a9.5 9.5 0 0 0 9.5-9.5v-2.5" fill="none" stroke="#FFFDF7" stroke-width="3.8" stroke-linecap="round"/><circle cx="23.5" cy="18.5" r="4.5" fill="#FFFDF7"/><circle cx="23.5" cy="45.5" r="4.5" fill="#FFFDF7"/><circle cx="41.5" cy="19.5" r="4.5" fill="#FEF08A"/><circle cx="23.5" cy="18.5" r="1.8" fill="#A65E14"/><circle cx="23.5" cy="45.5" r="1.8" fill="#A65E14"/><circle cx="41.5" cy="19.5" r="1.8" fill="#A65E14"/>
 </svg>
