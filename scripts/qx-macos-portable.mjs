@@ -62,7 +62,7 @@ export function readMacos() {
     }
   }
   const dns = [];
-  let defaultDns;
+  let qxDefaultDns;
   for (const line of section(source, "dns")) {
     if (["no-ipv6", "no-system", "prefer-doh3"].includes(line)) continue;
     const content = line.match(/^doh-server\s*=\s*(.+)$/)?.[1];
@@ -72,10 +72,14 @@ export function readMacos() {
       if (!pattern) throw Error(`Invalid DNS binding: ${line}`);
       dns.push([pattern, url]);
     } else {
-      defaultDns = content.split(/,\s*/);
+      qxDefaultDns = content.split(/,\s*/);
     }
   }
-  if (!defaultDns?.length) throw Error("Missing default DoH servers");
+  if (!qxDefaultDns?.length) throw Error("Missing default DoH servers");
+  // Unlike Quantumult X (whose [dns] always queries directly over the local NIC
+  // and therefore uses reachable domestic IP-DoH), Mihomo and sing-box route
+  // foreign DoH through the proxy tunnel, so they keep Google + Quad9 DoH.
+  const defaultDns = ["https://dns.google/dns-query", "https://dns.quad9.net/dns-query"];
   const line = section(source, "policy").find((row) => /^static\s*=\s*Antigravity,/.test(row));
   if (!line) throw Error("Missing Antigravity policy");
   const regions = { "台湾": "tw", "新加坡": "sg", "日本": "jp", "美国": "us" };

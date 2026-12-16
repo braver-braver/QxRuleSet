@@ -11,10 +11,10 @@ const dns = config.slice(dnsStart + '[dns]'.length, dnsEnd).split(/\r?\n/)
   .map(s => s.trim()).filter(s => s && !s.startsWith('#'))
 const doh = dns.filter(s => s.startsWith('doh-server = '))
 
-test('global default resolvers use Google and Quad9 concurrently, not AliDNS', () => {
+test('global default resolvers use encrypted domestic IP-literal DoH (reachable direct without bootstrap)', () => {
   const globals = doh.filter(s => /^doh-server = https:\/\//.test(s))
   assert.deepEqual(globals, [
-    'doh-server = https://dns.google/dns-query, https://dns.quad9.net/dns-query'
+    'doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query'
   ])
   assert.ok(dns.includes('no-system'))
   assert.ok(dns.includes('no-ipv6'))
@@ -24,7 +24,7 @@ test('global default resolvers use Google and Quad9 concurrently, not AliDNS', (
 test('CN top-level domain is bound to AliDNS after specific .cn rules and before global DoH', () => {
   const cnIndex = doh.indexOf('doh-server = /*.cn/https://dns.alidns.com/dns-query')
   const icloudCnIndex = doh.indexOf('doh-server = /*.icloud.com.cn/https://doh.pub/dns-query')
-  const globalIndex = doh.indexOf('doh-server = https://dns.google/dns-query, https://dns.quad9.net/dns-query')
+  const globalIndex = doh.indexOf('doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query')
   assert.ok(cnIndex >= 0, 'missing /*.cn/ rule')
   assert.ok(icloudCnIndex >= 0 && icloudCnIndex < cnIndex, 'specific .cn rules must precede /*.cn/')
   assert.ok(globalIndex > cnIndex, 'global fallback DoH must come after scoped rules')

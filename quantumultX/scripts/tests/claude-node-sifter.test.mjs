@@ -74,13 +74,28 @@ test('explicit geo block is FAIL regardless of generic error status', async () =
   }
 })
 
-test('Cloudflare challenge is UNCERTAIN and does not make an API request', async () => {
-  const { result, requests } = await probe(
+test('Cloudflare challenge falls through to structured Anthropic API check (and still rejects invalid gateway)', async () => {
+  const validPass = await probe(
+    { statusCode: 401, body: '{"type":"error","error":{"type":"authentication_error","message":"invalid key"}}' },
+    { statusCode: 403, headers: { 'cf-mitigated': 'challenge' }, body: 'Checking your browser' }
+  )
+  assert.equal(validPass.result.status, 'pass')
+  assert.match(validPass.result.reason, /CF-challenged/)
+  assert.equal(validPass.requests.length, 2)
+
+  const invalidGateway = await probe(
     { statusCode: 401, body: '{"type":"authentication_error"}' },
     { statusCode: 403, headers: { 'cf-mitigated': 'challenge' }, body: 'Checking your browser' }
   )
-  assert.equal(result.status, 'uncertain')
-  assert.equal(requests.length, 1)
+  assert.equal(invalidGateway.result.status, 'uncertain')
+  assert.equal(invalidGateway.requests.length, 2)
+
+  const plain403 = await probe(
+    { statusCode: 401, body: '{"type":"error","error":{"type":"authentication_error"}}' },
+    { statusCode: 403, body: '<html>Forbidden</html>' }
+  )
+  assert.equal(plain403.result.status, 'uncertain')
+  assert.equal(plain403.requests.length, 1, 'non-challenge generic 403 must not probe API')
 })
 
 test('Claude HTML static strings do not masquerade as a region or bot challenge', async () => {
@@ -152,13 +167,13 @@ test('Claude web known login redirects remain acceptable as reachability evidenc
   }
 })
 
-test('Claude HTTP 200 challenge title without mitigation header stays UNCERTAIN', async () => {
+test('Claude HTTP 200 challenge title without valid Anthropic API envelope stays UNCERTAIN', async () => {
   const { result, requests } = await probe(
-    { statusCode: 401, body: '{"type":"error","error":{"type":"authentication_error"}}' },
+    { statusCode: 401, body: '{"type":"authentication_error"}' },
     { statusCode: 200, body: '<html><title>Just a moment...</title><body>Checking your browser</body></html>' }
   )
   assert.equal(result.status, 'uncertain')
-  assert.equal(requests.length, 1)
+  assert.equal(requests.length, 2)
 })
 
 test('Claude web 204 without a page must not be a PASS', async () => {

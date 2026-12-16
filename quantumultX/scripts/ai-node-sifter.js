@@ -1,7 +1,7 @@
 /**
  * AI Node Sifter for Quantumult X
- * version: 0.3.2
- * updated: 2026-11-18
+ * version: 0.3.3
+ * updated: 2026-12-16
  *
  * Goal:
  * - keep AI traffic on a node that is actually accepted by the provider
@@ -54,7 +54,8 @@ const PROVIDERS = {
     name: "Gemini",
     policy: "✨ Gemini安全节点",
     preferredRegions: ["US", "JP", "SG", "GB", "TW"],
-    traceUrl: "https://ipapi.co/json/",
+    traceUrl: "https://www.cloudflare.com/cdn-cgi/trace",
+    fallbackTraceUrls: ["https://ipwho.is/", "https://ipapi.co/json/"],
     webUrl: "https://gemini.google.com/app",
     apiUrl: "https://generativelanguage.googleapis.com/v1beta/models?key=AIzaTest00000000000000000000000000"
   },
@@ -218,27 +219,39 @@ function normalizeRegion(value) {
   return /^[A-Z]{2}$/.test(v) ? v : ""
 }
 
+function parseTraceRegion(url, body) {
+  let text = String(body || "")
+  if (/\/cdn-cgi\/trace(?:[?#]|$)/i.test(url)) {
+    let m = text.match(/(?:^|\n)loc=([A-Z]{2})(?:\n|$)/)
+    return normalizeRegion(m && m[1])
+  }
+  try {
+    let data = JSON.parse(text || "{}")
+    if (!data || data.success === false) return ""
+    return normalizeRegion(data.country_code || data.country)
+  } catch (_) {
+    return ""
+  }
+}
+
 async function getRegion(provider, node) {
   let cfg = PROVIDERS[provider]
-  try {
-    let resp = await fetchWithTimeout({
-      url: cfg.traceUrl,
-      opts: { policy: node, redirection: false },
-      timeout: TRACE_TIMEOUT,
-      headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9" }
-    })
-    if (provider === "gemini") {
+  let urls = [cfg.traceUrl].concat(cfg.fallbackTraceUrls || []).filter(Boolean)
+  for (let i = 0; i < urls.length; i++) {
+    let url = urls[i]
+    try {
+      let resp = await fetchWithTimeout({
+        url: url,
+        opts: { policy: node, redirection: false },
+        timeout: TRACE_TIMEOUT,
+        headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9" }
+      })
       if (resp.statusCode === 200) {
-        let data = JSON.parse(resp.body || "{}")
-        return normalizeRegion(data.country_code || data.country)
+        let region = parseTraceRegion(url, resp.body)
+        if (region) return region
       }
-      return ""
-    }
-    if (resp.statusCode === 200) {
-      let m = String(resp.body || "").match(/(?:^|\n)loc=([A-Z]{2})(?:\n|$)/)
-      return normalizeRegion(m && m[1])
-    }
-  } catch (_) {}
+    } catch (_) {}
+  }
   return ""
 }
 
@@ -431,12 +444,19 @@ async function testClaude(node, region) {
 
   let wb = String(web.body || "")
   if (hasClaudeWebRegionBlock(web, wb)) return { status: "fail", reason: "unsupported region", region: region }
-  if (isClaudeWebChallenge(web, wb) || web.statusCode === 403) return { status: "uncertain", reason: "web challenge/403", region: region }
-  if ([301, 302, 303, 307, 308].indexOf(web.statusCode) >= 0) {
-    if (!isClaudeTrustedRedirect(web)) return { status: "uncertain", reason: "web unexpected redirect", region: region }
-  } else if (web.statusCode !== 200) {
-    // 204, 304 and other non-page responses do not prove Claude Web loads.
-    return { status: "uncertain", reason: "web " + web.statusCode, region: region }
+  // Cloudflare serves Managed Challenge (403 cf-mitigated: challenge) to non-browser
+  // $task.fetch clients even on clean residential/supported exits. Do not abort early;
+  // fall through to the structured Anthropic API probe (which still enforces region
+  // blocks and rejects generic proxy/gateway errors).
+  let webChallenged = isClaudeWebChallenge(web, wb)
+  if (!webChallenged) {
+    if (web.statusCode === 403) return { status: "uncertain", reason: "web 403", region: region }
+    if ([301, 302, 303, 307, 308].indexOf(web.statusCode) >= 0) {
+      if (!isClaudeTrustedRedirect(web)) return { status: "uncertain", reason: "web unexpected redirect", region: region }
+    } else if (web.statusCode !== 200) {
+      // 204, 304 and other non-page responses do not prove Claude Web loads.
+      return { status: "uncertain", reason: "web " + web.statusCode, region: region }
+    }
   }
 
   try {
@@ -459,7 +479,13 @@ async function testClaude(node, region) {
     if ((api.statusCode === 401 && errorType === "authentication_error") ||
         (api.statusCode === 400 && errorType === "invalid_request_error")) {
       // Network reachability only; cannot prove an account/model is authorized.
-      return { status: "pass", reason: "web + API structured response (reachability only)", region: region }
+      return {
+        status: "pass",
+        reason: webChallenged
+          ? "API structured response (web CF-challenged; reachability only)"
+          : "web + API structured response (reachability only)",
+        region: region
+      }
     }
     if (api.statusCode === 429 || api.statusCode === 529) {
       return { status: "uncertain", reason: "API rate limited/overloaded", region: region }

@@ -16,7 +16,7 @@ async function probe(overrides = {}) {
     'www.youtube.com': { statusCode: 200, body: '<html><title>Premium</title></html>' },
     'www.disneyplus.com': { statusCode: 200, body: '<html><title>Disney+</title></html>' },
     'www.google.com': { statusCode: 302, headers: { location: 'https://www.google.com.hk/' }, body: '' },
-    'ipapi.co': { statusCode: 200, body: '{"country_code":"US"}' }
+    'ipwho.is': { statusCode: 200, body: '{"success":true,"country_code":"US"}' }
   }
   const responses = { ...defaults, ...overrides }
   const context = {
@@ -233,13 +233,13 @@ test('shared region fallback makes only one IP API request for two failed traces
   const { reports, requests } = await probeRuntime({
     responseOf: req => {
       if (req.url.includes('/cdn-cgi/trace')) return { statusCode: 403, body: '' }
-      if (req.url.includes('ipapi.co/json')) {
-        return { statusCode: 200, body: '{"country_code":"JP"}' }
+      if (req.url.includes('ipwho.is')) {
+        return { statusCode: 200, body: '{"success":true,"country_code":"JP"}' }
       }
       return { statusCode: 200, headers: {}, body: '' }
     }
   })
-  assert.equal(requests.filter(req => req.url.includes('ipapi.co/json')).length, 1)
+  assert.equal(requests.filter(req => req.url.includes('ipwho.is')).length, 1)
   assert.ok(reports[0].htmlMessage.includes('⟦🇯🇵⟧'))
 })
 

@@ -49,7 +49,7 @@ hostname = example.com
   assert.ok(result.errors.some((e) => e.code === "DNS_CN_SHADOWED"));
 });
 
-test("allows airport-specific .cn DNS before /*.cn/ and global DoH last", () => {
+test("allows airport-specific .cn DNS before /*.cn/ and domestic IP-DoH last", () => {
   const sample = `
 [general]
 geo_location_checker=http://ipwho.is/, https://example.com/geo.js
@@ -57,7 +57,7 @@ geo_location_checker=http://ipwho.is/, https://example.com/geo.js
 doh-server = /*.huaweidns.cn/https://sh.14dns.com:44443/dns-query
 doh-server = /icloud.com.cn/https://doh.pub/dns-query
 doh-server = /*.cn/https://dns.alidns.com/dns-query
-doh-server = https://dns.google/dns-query, https://dns.quad9.net/dns-query
+doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query
 [mitm]
 passphrase = secret-pass
 p12 = secret-p12
@@ -66,6 +66,20 @@ hostname = example.com
   const result = auditProfile(sample);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.warnings, []);
+});
+
+test("warns when global doh-server uses overseas direct DoH unreachable on mainland China NICs", () => {
+  const sample = `
+[dns]
+doh-server = /*.cn/https://dns.alidns.com/dns-query
+doh-server = https://dns.google/dns-query, https://dns.quad9.net/dns-query
+[mitm]
+passphrase = p
+p12 = b
+hostname = h
+`;
+  const result = auditProfile(sample);
+  assert.ok(result.warnings.some((w) => w.code === "DNS_OVERSEAS_DIRECT_DOH"));
 });
 
 test("warns when global DoH appears before scoped DNS rules", () => {

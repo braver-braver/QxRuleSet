@@ -80,12 +80,12 @@ test('macOS changes do not rewrite iOS policies or private profile sections', ()
   assert.ok(!mac.includes('host-suffix, formulae.brew.sh, reject'))
 })
 
-test('macOS split DNS uses Google/Quad9 global DoH, *.cn AliDNS, and curated domestic DoH without plain UDP fallback', () => {
+test('macOS split DNS uses encrypted domestic IP-literal global DoH, *.cn AliDNS, and curated domestic DoH without plain UDP fallback', () => {
   const dns = section(mac, 'dns')
   const doh = dns.filter(x => x.startsWith('doh-server = '))
   const globals = doh.filter(x => /^doh-server = https:\/\//.test(x))
   assert.deepEqual(globals, [
-    'doh-server = https://dns.google/dns-query, https://dns.quad9.net/dns-query'
+    'doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query'
   ])
   assert.ok(dns.includes('no-system'))
   assert.ok(dns.includes('no-ipv6'))
@@ -93,7 +93,7 @@ test('macOS split DNS uses Google/Quad9 global DoH, *.cn AliDNS, and curated dom
   assert.ok(!dns.some(x => /^server\s*=/.test(x)), 'plain UDP server= must not downgrade DoH')
   const cnIndex = doh.indexOf('doh-server = /*.cn/https://dns.alidns.com/dns-query')
   const icloudCnIndex = doh.indexOf('doh-server = /*.icloud.com.cn/https://doh.pub/dns-query')
-  const globalIndex = doh.indexOf('doh-server = https://dns.google/dns-query, https://dns.quad9.net/dns-query')
+  const globalIndex = doh.indexOf('doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query')
   assert.ok(cnIndex >= 0, 'missing /*.cn/ rule')
   assert.ok(icloudCnIndex >= 0 && icloudCnIndex < cnIndex, 'specific .cn rules must precede /*.cn/')
   assert.ok(globalIndex > cnIndex, 'global fallback DoH must come after scoped rules')
