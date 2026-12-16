@@ -14,6 +14,8 @@ const geminiInvalidKey = JSON.stringify({
 const valid = {
   'chatgpt.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=US\n' },
   'claude.ai/cdn-cgi/trace': { statusCode: 200, body: 'loc=US\n' },
+  'www.cloudflare.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=US\n' },
+  'ipwho.is/': { statusCode: 200, body: '{"success":true,"country_code":"US"}' },
   'ipapi.co/json/': { statusCode: 200, body: '{"country_code":"US"}' },
   'chatgpt.com/': { statusCode: 200, body: '<html><title>ChatGPT</title></html>' },
   'claude.ai/': { statusCode: 200, body: '<html><title>Claude</title></html>' },

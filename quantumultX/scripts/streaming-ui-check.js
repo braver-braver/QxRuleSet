@@ -52,7 +52,7 @@ const GEMINI_API_URL     = 'https://generativelanguage.googleapis.com/v1beta/mod
 // 命中大陆网络时，Google 会返回 zh-CN 简体页面 / 302 到 google.cn / 触发 sorry 人机验证
 const GOOGLE_URL          = 'https://www.google.com/'
 const GOOGLE_NOSSL_URL    = 'http://www.google.com/generate_204'
-const REGION_FALLBACK_URL  = 'https://ipapi.co/json/'
+const REGION_FALLBACK_URL  = 'https://ipwho.is/'
 
 // --- 流媒体 ---
 const NETFLIX_URL        = 'https://www.netflix.com/title/81280792'
@@ -360,6 +360,7 @@ function getFallbackRegion() {
         })
         if (resp.statusCode !== 200) return ''
         const data = JSON.parse(resp.body || '{}')
+        if (!data || data.success === false) return ''
         const code = String(data.country_code || '').toUpperCase()
         return /^[A-Z]{2}$/.test(code) ? code : ''
       } catch (_) {

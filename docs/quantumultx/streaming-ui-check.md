@@ -136,7 +136,7 @@ event-interaction https://raw.githubusercontent.com/braver-braver/QxRuleSet/refs
 
 - **Disney+**：移除历史设备注册 GraphQL 调用及其内置静态客户端 Token。改用匿名 `https://www.disneyplus.com/` Web 探测，仅报告「网页可达 / 网页重定向 / HTTP 限制 / 网络错误」，**不能证明所在地区已经解锁，更不能证明会员播放正常**。由于过去的 Token / API 可能失效，这一修改有意降低对地区可用性的结论强度。
 - **Google 送中**：HTTP 200/204 仅能表明本次没有观察到中国站跳转，不能断言出口地区一定不在中国大陆。
-- **Claude / ChatGPT 出口归属**：Trace 失败后共用一次备用 `ipapi.co` 查询，减少重复网络请求。备用 IP API 与服务平台自己的地区判定不一定一致。
+- **Claude / ChatGPT 出口归属**：Trace 失败后共用一次备用 `ipwho.is` 查询，减少重复网络请求。备用 IP API 与服务平台自己的地区判定不一定一致。
 - **异常 HTTP 响应**：`$task.fetch` 返回 `null`、缺少状态码或非法状态码时，明确显示「响应格式异常」，不再让 Promise 链路意外悬空。
 - **Cloudflare 人机验证**：优先识别 `cf-mitigated: challenge` 响应头；普通 HTTP 200 页面即使内含 `cf-chl-` 等字符串，也不能据此直接判断正在被验证拦截。
 - **展示兼容性**：输出使用标准 `<br/>` HTML 换行；节点标签仍通过 HTML 转义。

@@ -112,8 +112,19 @@ export function auditProfile(text) {
 
     const scoped = rhs.match(/^\/([^/]+)\/(.+)$/);
     if (!scoped) {
-      if (directive === "doh-server" && firstGlobalLine === null) {
-        firstGlobalLine = item.line;
+      if (directive === "doh-server") {
+        if (firstGlobalLine === null) firstGlobalLine = item.line;
+        const overseasDirect = rhs.match(
+          /\b(?:dns\.google|dns\.quad9\.net|cloudflare-dns\.com|8\.8\.8\.8|8\.8\.4\.4|9\.9\.9\.9|1\.1\.1\.1)\b/i
+        );
+        if (overseasDirect) {
+          warnings.push({
+            code: "DNS_OVERSEAS_DIRECT_DOH",
+            severity: "warning",
+            line: item.line,
+            message: `第 ${item.line} 行全局 doh-server 包含海外直连 DoH (${overseasDirect[0]})；Quantumult X 的 [dns] 直接走本地物理网卡、不走代理，大陆网络下会持续超时并导致大量 DNS 异常，建议改用加密国内 IP-DoH（如 https://223.5.5.5/dns-query, https://1.12.12.12/dns-query）。`,
+          });
+        }
       }
       continue;
     }
