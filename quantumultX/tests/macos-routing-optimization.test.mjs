@@ -80,7 +80,7 @@ test('macOS changes do not rewrite iOS policies or private profile sections', ()
   assert.ok(!mac.includes('host-suffix, formulae.brew.sh, reject'))
 })
 
-test('macOS split DNS uses encrypted domestic IP-literal global DoH, *.cn AliDNS, and curated domestic DoH without plain UDP fallback', () => {
+test('macOS DNS uses dual-vendor encrypted domestic IP-literal global DoH without prefer-doh3 or single-point scoped rules', () => {
   const dns = section(mac, 'dns')
   const doh = dns.filter(x => x.startsWith('doh-server = '))
   const globals = doh.filter(x => /^doh-server = https:\/\//.test(x))
@@ -89,24 +89,15 @@ test('macOS split DNS uses encrypted domestic IP-literal global DoH, *.cn AliDNS
   ])
   assert.ok(dns.includes('no-system'))
   assert.ok(dns.includes('no-ipv6'))
-  assert.ok(dns.includes('prefer-doh3'))
+  assert.ok(!dns.includes('prefer-doh3'), 'prefer-doh3 must remain disabled due to HTTP/3 timeouts on mainland networks')
   assert.ok(!dns.some(x => /^server\s*=/.test(x)), 'plain UDP server= must not downgrade DoH')
-  const cnIndex = doh.indexOf('doh-server = /*.cn/https://dns.alidns.com/dns-query')
-  const icloudCnIndex = doh.indexOf('doh-server = /*.icloud.com.cn/https://doh.pub/dns-query')
-  const globalIndex = doh.indexOf('doh-server = https://223.5.5.5/dns-query, https://1.12.12.12/dns-query')
-  assert.ok(cnIndex >= 0, 'missing /*.cn/ rule')
-  assert.ok(icloudCnIndex >= 0 && icloudCnIndex < cnIndex, 'specific .cn rules must precede /*.cn/')
-  assert.ok(globalIndex > cnIndex, 'global fallback DoH must come after scoped rules')
+  assert.deepEqual(
+    doh.filter(x => /^doh-server = \//.test(x)),
+    [],
+    'avoid single-point scoped domestic DoH (especially doh.pub HTTP 429 without fallback)'
+  )
+  assert.equal(doh.length, 1)
   assert.match(mac, /^geo_location_checker=http:\/\/ipwho\.is\//m)
-  for (const [domain, host] of [
-    ['qq.com', 'doh.pub'], ['hdslb.com', 'doh.pub'],
-    ['baidu.com', 'dns.alidns.com'], ['alipay.com', 'dns.alidns.com'],
-    ['meituan.com', 'doh.pub'], ['xiaohongshu.com', 'doh.pub']
-  ]) {
-    assert.ok(doh.includes('doh-server = /' + domain + '/https://' + host + '/dns-query'), domain)
-    assert.ok(doh.includes('doh-server = /*.' + domain + '/https://' + host + '/dns-query'), '*.' + domain)
-  }
-  assert.equal(doh.length, 1 + 1 + 2 * 53)
 })
 
 test('macOS mounts Grok and Steam, uses sticky US failover for Cursor, and avoids cn.list conflicts', () => {
