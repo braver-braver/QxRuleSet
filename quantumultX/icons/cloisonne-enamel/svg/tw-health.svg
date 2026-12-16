@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+  <linearGradient id="bg" x1="12%" y1="6%" x2="88%" y2="94%">
+    <stop offset="0%" stop-color="#24A48E"/>
+    <stop offset="52%" stop-color="#13786B"/>
+    <stop offset="100%" stop-color="#0A4E48"/>
+  </linearGradient>
+  <radialGradient id="sheen" cx="28%" cy="14%" r="64%">
+    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.20"/>
+    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
+<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#sheen)"/>
+<rect x="2.6" y="2.6" width="58.8" height="58.8" rx="14.4" fill="none" stroke="#073632" stroke-width="1.2" stroke-opacity="0.50"/>
+<rect x="5" y="5" width="54" height="54" rx="12" fill="none" stroke="#A7F3D0" stroke-width="1" stroke-opacity="0.24"/>
+<g transform="translate(0 1.5)" opacity="0.22"><g fill="none" stroke="#000000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(17.0 16.5) scale(1.12 1.12)" d="M0.2 0.6H9.8M5 0.6V15.4"/><path transform="translate(34.2 16.5) scale(1.12 1.12)" d="M0.4 0.6L2.4 15.4L5.0 7.0L7.6 15.4L9.6 0.6"/></g></g><g fill="none" stroke="#FCF9F2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(17.0 16.5) scale(1.12 1.12)" d="M0.2 0.6H9.8M5 0.6V15.4"/><path transform="translate(34.2 16.5) scale(1.12 1.12)" d="M0.4 0.6L2.4 15.4L5.0 7.0L7.6 15.4L9.6 0.6"/></g><path d="M15 47.5h13" fill="none" stroke="#FCF9F2" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round"/><rect x="34" y="40.5" width="16" height="13.5" rx="6.75" fill="#0A1818" fill-opacity="0.48" stroke="#8CF2CE" stroke-opacity="0.65" stroke-width="1.2"/><path d="M38.6 47.4 41.1 49.9 45.8 44.8" fill="none" stroke="#8CF2CE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

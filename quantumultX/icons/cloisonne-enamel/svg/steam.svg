@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+  <linearGradient id="bg" x1="12%" y1="6%" x2="88%" y2="94%">
+    <stop offset="0%" stop-color="#3F80EC"/>
+    <stop offset="52%" stop-color="#2457BA"/>
+    <stop offset="100%" stop-color="#15357A"/>
+  </linearGradient>
+  <radialGradient id="sheen" cx="28%" cy="14%" r="64%">
+    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.20"/>
+    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
+<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#sheen)"/>
+<rect x="2.6" y="2.6" width="58.8" height="58.8" rx="14.4" fill="none" stroke="#0D2354" stroke-width="1.2" stroke-opacity="0.50"/>
+<rect x="5" y="5" width="54" height="54" rx="12" fill="none" stroke="#BFDBFE" stroke-width="1" stroke-opacity="0.24"/>
+<g transform="translate(0 1.4)" opacity="0.22"><path d="M22.5 23.5h19c3.2 0 5.6 2 6.5 5.2l2.4 9.5c1.1 4.4-2.9 7.8-6.8 5.2l-5.2-3.7H25.6l-5.2 3.7c-3.9 2.6-7.9-.8-6.8-5.2l2.4-9.5c.9-3.2 3.3-5.2 6.5-5.2Z" fill="#FCF9F2"/></g><path d="M22.5 23.5h19c3.2 0 5.6 2 6.5 5.2l2.4 9.5c1.1 4.4-2.9 7.8-6.8 5.2l-5.2-3.7H25.6l-5.2 3.7c-3.9 2.6-7.9-.8-6.8-5.2l2.4-9.5c.9-3.2 3.3-5.2 6.5-5.2Z" fill="#FCF9F2"/><path d="M21 31.5h7.2M24.6 27.9v7.2" fill="none" stroke="#1B499B" stroke-width="2.6" stroke-linecap="round"/><circle cx="40.2" cy="29.8" r="2" fill="#1B499B"/><circle cx="43.8" cy="33.4" r="2" fill="#1B499B"/>
+</svg>

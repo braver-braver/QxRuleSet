@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+  <linearGradient id="bg" x1="12%" y1="6%" x2="88%" y2="94%">
+    <stop offset="0%" stop-color="#3F475A"/>
+    <stop offset="52%" stop-color="#242A37"/>
+    <stop offset="100%" stop-color="#12161F"/>
+  </linearGradient>
+  <radialGradient id="sheen" cx="28%" cy="14%" r="64%">
+    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.20"/>
+    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
+<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#sheen)"/>
+<rect x="2.6" y="2.6" width="58.8" height="58.8" rx="14.4" fill="none" stroke="#0A0D13" stroke-width="1.2" stroke-opacity="0.50"/>
+<rect x="5" y="5" width="54" height="54" rx="12" fill="none" stroke="#E2E8F0" stroke-width="1" stroke-opacity="0.24"/>
+<g transform="translate(0 1.4)" opacity="0.22"><rect x="14.5" y="17.5" width="35" height="24.5" rx="5.5" fill="rgba(255,255,255,0.20)" stroke="#F8F6F0" stroke-width="3.2"/><path d="M28.5 24.2v11L39 29.7Z" fill="#F8F6F0"/></g><rect x="14.5" y="17.5" width="35" height="24.5" rx="5.5" fill="rgba(255,255,255,0.20)" stroke="#F8F6F0" stroke-width="3.2"/><path d="M28.5 24.2v11L39 29.7Z" fill="#F8F6F0"/><path d="M24 47.5h16" fill="none" stroke="#F2C97D" stroke-width="3.4" stroke-linecap="round"/>
+</svg>
