@@ -1,7 +1,7 @@
 /**
  * AI Node Sifter for Quantumult X
- * version: 0.3.3
- * updated: 2026-12-16
+ * version: 0.3.4
+ * updated: 2026-12-17
  *
  * Goal:
  * - keep AI traffic on a node that is actually accepted by the provider
@@ -555,6 +555,7 @@ async function testGemini(node, region, strict) {
 }
 
 async function testNode(provider, node, strict) {
+  let useStrict = strict !== false
   if (provider === "all") {
     // Verify the *same actual policy node* with each provider. Do not infer
     // joint support from the country label or an ordinary latency benchmark.
@@ -589,9 +590,9 @@ async function testNode(provider, node, strict) {
   }
 
   let r
-  if (provider === "openai") r = await testOpenAI(node, region, strict)
+  if (provider === "openai") r = await testOpenAI(node, region, useStrict)
   else if (provider === "claude") r = await testClaude(node, region)
-  else r = await testGemini(node, region, strict)
+  else r = await testGemini(node, region, useStrict)
 
   r.node = node
   return r
