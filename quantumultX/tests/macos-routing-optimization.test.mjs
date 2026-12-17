@@ -75,7 +75,8 @@ test('mainland-specific Google/Bing/Apple domains are explicit direct, not broad
 
 test('macOS changes do not rewrite iOS policies or private profile sections', () => {
   assert.match(ios, /^final, direct$/m)
-  assert.match(ios, /^static=海外AI, 🛡 AI联合安全节点, reject,/m)
+  assert.match(ios, /^static=OpenAi服务, 🤖 OpenAI安全节点, reject,/m)
+  assert.match(ios, /ai-node-sifter\.js#provider=openai/)
   assert.match(mac, /^fallback_udp_policy=reject$/m)
   assert.ok(!mac.includes('host-suffix, formulae.brew.sh, reject'))
 })

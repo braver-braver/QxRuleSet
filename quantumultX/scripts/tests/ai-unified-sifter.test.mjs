@@ -61,22 +61,45 @@ function mockNetwork(overrides = {}) {
   return { context, calls }
 }
 
-test('one iOS AI policy is used for all 3 first-party rules, with direct-first fallback', () => {
-  assert.match(ios, /^static=海外AI, 🛡 AI联合安全节点, reject,/m)
-  assert.match(ios, /^static=🛡 AI联合安全节点, reject, server-tag-regex=/m)
-  for (const name of ['openai', 'claude', 'gemini']) {
+test('iOS splits AI into ChatGPT (primary), Gemini (with Antigravity), and Claude with direct-first fallback', () => {
+  assert.doesNotMatch(ios, /^static=海外AI,/m)
+  assert.doesNotMatch(ios, /^static=🛡 AI联合安全节点,/m)
+  for (const [name, policy, pool] of [
+    ['openai', 'OpenAi服务', '🤖 OpenAI安全节点'],
+    ['claude', 'ClaudeAi服务', '🧠 Claude安全节点'],
+    ['gemini', 'Gemini', '✨ Gemini安全节点']
+  ]) {
+    assert.ok(ios.includes('static=' + policy + ', ' + pool + ', reject,'), policy)
+    assert.ok(ios.includes('static=' + pool + ', reject, server-tag-regex='), pool)
     const row = ios.split('\n').find(s => s.includes('/rules/ai/' + name + '.list,'))
     assert.ok(row, name)
-    assert.match(row, /force-policy=海外AI(?:,|$)/)
+    assert.match(row, new RegExp('force-policy=' + policy + '(?:,|$)'))
     assert.match(row, /enabled=true(?:,|$)/)
   }
-  assert.equal((ios.match(/event-interaction [^\n]*ai-node-sifter\.js#provider=all(?:,|&)/g) || []).length, 1)
-  assert.equal((ios.match(/^[0-9, *]+ https:[^\n]*ai-node-sifter\.js#provider=all(?:,|&)/gm) || []).length, 1)
-  assert.doesNotMatch(ios, /ai-node-sifter\.js#provider=(?:openai|claude|gemini)/)
-  for (const name of ['OpenAi服务', 'ClaudeAi服务', 'Gemini']) {
-    assert.ok(!ios.includes('static=' + name + ','), 'legacy iOS policy clutter: ' + name)
+  const agRow = ios.split('\n').find(s => s.includes('/rules/ai/antigravity.list,'))
+  assert.ok(agRow && /force-policy=Gemini(?:,|$)/.test(agRow), 'antigravity follows Gemini on iOS')
+  for (const provider of ['openai', 'gemini', 'claude']) {
+    assert.equal(
+      (ios.match(new RegExp('event-interaction [^\\n]*ai-node-sifter\\.js#provider=' + provider + '(?:,|&)', 'g')) || []).length,
+      1,
+      'missing interaction for ' + provider
+    )
   }
+  assert.equal((ios.match(/^[0-9, *]+ https:[^\n]*ai-node-sifter\.js#provider=openai(?:,|&)/gm) || []).length, 1)
+  assert.doesNotMatch(ios, /ai-node-sifter\.js#provider=all/)
   assert.match(ios, /^final, direct$/m)
+})
+
+test('single-provider OpenAI and Gemini probes enforce strict provider-authored validation by default', async () => {
+  const html401 = { statusCode: 401, body: '<html><title>Proxy Authentication Required</title></html>' }
+  const openaiMock = mockNetwork({ 'api.openai.com/v1/models': html401 })
+  assert.equal((await openaiMock.context.testNode('openai', 'US-01')).status, 'uncertain')
+
+  const geminiMock = mockNetwork({ 'generativelanguage.googleapis.com/v1beta/models': html401 })
+  assert.equal((await geminiMock.context.testNode('gemini', 'US-01')).status, 'uncertain')
+
+  const okOpenai = mockNetwork()
+  assert.equal((await okOpenai.context.testNode('openai', 'US-01')).status, 'pass')
 })
 
 test('macOS uses separate manual-only AI policies without changing iOS joint verification', () => {

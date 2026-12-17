@@ -22,25 +22,30 @@ const hosts = [
   'upos-sz-mirroraliov.bilivideo.com',
   'xy1.mcdn.bilivideo.cn',
   'cn-jxnc-cmcc-bcache-06.bilivideo.com',
+  'd1--cn-gotcha04.bilivideo.net',
+  'live-play.acgvideo.com',
+  'i0.hdslb.com',
+  'd1--cn-gotcha204.smtcdns.net',
+  'live.smtcdns.com',
+  'v1d.szbdyd.com',
   'upos-hz-mirrorakam.akamaized.net'
 ]
 const unrelated = [
   'api.bilibili.com', 'www.bilibili.com', 'apiintl.biliapi.net',
-  'tv.bilibili.com', 'hdslb.com', 'i0.hdslb.com', 'b23.tv',
+  'tv.bilibili.com', 'b23.tv',
   'other.akamaized.net', 'unrelated.bilibilivideo.com',
   'upos-bstar-mirrorakam.akamaized.net', 'upos-sz-mirrorasiaov.bilibilivideo.com',
-  'v1d.szbdyd.com', 'edge.v1d.szbdyd.com',
-  'szbdyd.com', 'mountaintoys.cn', 'cdn.jsdelivr.net',
+  'mountaintoys.cn', 'cdn.jsdelivr.net',
   'upos-hz-mirrorakam.akamaized.net.evil.example',
-  'evil-mcdn.bilivideo.net'
+  'evil-mcdn.bilivideo.net.example'
 ]
 
-test('video rules cover observed Bilibili player delivery hosts only', () => {
+test('video rules cover Bilibili video, live, and static CDN delivery hosts', () => {
   for (const host of hosts) assert.ok(video.some(r => matches(r, host)), host)
   for (const host of unrelated) assert.ok(!video.some(r => matches(r, host)), host)
   assert.ok(video.every(r => r.length === 3 &&
     ['HOST', 'HOST-SUFFIX'].includes(r[0]) && r[2] === 'BiliBili视频'))
-  assert.equal(video.length, 3, 'only the three CDN patterns already classified by legacy BiliBili rules')
+  assert.equal(video.length, 9, 'expected curated Bilibili CDN host set')
 })
 
 test('legacy Bilibili service/API rules remain available and direct by default', () => {
@@ -63,8 +68,8 @@ test('optional PCDN policy covers only known problematic hostname families', () 
   }
   assert.ok(pcdn.some(r => matches(r, 'v1d.szbdyd.com')),
     'known third-party PCDN can be rejected only when opt-in is enabled')
-  assert.ok(!video.some(r => matches(r, 'v1d.szbdyd.com')),
-    'do not change routing of the third-party PCDN by default')
+  assert.ok(video.some(r => matches(r, 'v1d.szbdyd.com')),
+    'szbdyd.com routes directly through Bilibili CDN by default while PCDN opt-in precedes it')
   for (const host of ['upos-sz-mirrorali.bilivideo.com', 'cn-jxnc-cmcc-bcache-06.bilivideo.com',
     'www.bilibili.com', 'pcdn.biliapi.net', 'mountaintoys.cn',
     'bad.v1d.szbdyd.com.evil.example']) {
@@ -73,18 +78,18 @@ test('optional PCDN policy covers only known problematic hostname families', () 
 })
 
 for (const platform of ['ios', 'macos']) {
-  test(platform + ': video has independent policy inheriting the existing BiliBili choice', () => {
+  test(platform + ': BiliBili and BiliBili视频 are direct-only so CDN hits nearest local node without proxy traffic', () => {
     const conf = file('qx-' + platform + '.conf')
     const policies = conf.split('[policy]')[1]?.split(/\n\[/)[0]
     assert.ok(policies, 'policy section missing')
     const group = policies.split(/\r?\n/).find(s => s.startsWith('static=BiliBili视频,'))
     const original = policies.split(/\r?\n/).find(s => s.startsWith('static=BiliBili,'))
     assert.ok(group && original, 'both video and BiliBili groups required')
-    assert.match(original, /^static=BiliBili, direct, proxy, reject,/)
-    assert.ok(group.startsWith('static=BiliBili视频, BiliBili, direct,'),
-      'video should inherit BiliBili region selection by default')
-    for (const name of ['🇭🇰 香港顺选·健康', '🇨🇳 台湾顺选·健康', 'proxy']) {
-      assert.ok(group.includes(', ' + name + ','), 'missing manual video A/B choice ' + name)
+    assert.match(original, /^static=BiliBili, direct, reject,/)
+    assert.match(group, /^static=BiliBili视频, direct, reject,/)
+    for (const forbidden of ['proxy', '香港', '台湾', '日本', '全球策略']) {
+      assert.ok(!original.includes(forbidden), 'BiliBili must not route to proxy: ' + forbidden)
+      assert.ok(!group.includes(forbidden), 'BiliBili视频 must not route to proxy: ' + forbidden)
     }
   })
 

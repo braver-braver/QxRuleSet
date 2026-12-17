@@ -76,7 +76,7 @@ test('macOS routes only the exact generation host locally and enables the Antigr
   const iosRemote = section(ios, 'filter_remote')
   const iosEntry = iosRemote.split(/\r?\n/).find(line => line.includes('/rules/ai/antigravity.list'))
   assert.ok(iosEntry)
-  assert.match(iosEntry, /tag=Antigravity, force-policy=海外AI, update-interval=86400, opt-parser=false, enabled=true(?:, img-url=[^,]+)?$/)
+  assert.match(iosEntry, /tag=Antigravity, force-policy=Gemini, update-interval=86400, opt-parser=false, enabled=true(?:, img-url=[^,]+)?$/)
   assert.ok(iosRemote.indexOf(iosEntry) < iosRemote.indexOf('/rules/services/google.list'))
   assert.doesNotMatch(ios, /^(?:static|available)=Antigravity,|daily-cloudcode-pa\.googleapis\.com/m)
 })

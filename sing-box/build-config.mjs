@@ -32,8 +32,8 @@ const POLICIES = {
   apple: ["direct", "global", "hk", "tw", "jp", "kr", "us", "gb"],
   "apple-tv": ["us", "jp", "global", "direct"],
   spotify: ["direct", "global", "hk", "sg", "tw", "jp", "us"],
-  bilibili: ["direct", "global"],
-  "bilibili-video": ["bilibili", "direct", "hk", "tw", "jp", "global"],
+  bilibili: ["direct"],
+  "bilibili-video": ["direct"],
 };
 
 function dnsSettings(source) {
