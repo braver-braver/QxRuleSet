@@ -1,14 +1,17 @@
-## BiliBili video delivery hosts (separate selectable policy)
-## version: 0.1.0
-## updated: 2026-11-07
-## Loaded with force-policy=BiliBili视频 and inserted-resource=true.
-## Existing BiliBili API, region licensing and static-asset traffic remain unchanged.
-## Covers only CDN hosts already classified by the existing BiliBili list.
-## Overseas bstar/asiaov mirrors and v1d.szbdyd.com are intentionally excluded:
-## adding them would change previous final-route policy without device evidence.
-## Existing mcdn under bilivideo.cn/.com follows the selectable video policy.
-## Does not alter signed DASH URLs or force a particular CDN/region.
+## BiliBili video & static CDN delivery hosts (direct-only nearest CDN)
+## version: 0.2.0
+## updated: 2026-12-17
+## Loaded with force-policy=BiliBili视频 (direct, reject) and inserted-resource=true.
+## Ensures all Bilibili video/live/image CDN hosts match ahead of local GEOIP/final,
+## resolve locally via domestic DoH to the nearest ISP CDN, and never consume proxy traffic.
+## Optional bilibili-pcdn.list (preceding this list) still overrides mcdn/szbdyd when opted in.
 
 HOST-SUFFIX,bilivideo.cn,BiliBili视频
 HOST-SUFFIX,bilivideo.com,BiliBili视频
+HOST-SUFFIX,bilivideo.net,BiliBili视频
+HOST-SUFFIX,acgvideo.com,BiliBili视频
+HOST-SUFFIX,hdslb.com,BiliBili视频
+HOST-SUFFIX,smtcdns.net,BiliBili视频
+HOST-SUFFIX,smtcdns.com,BiliBili视频
+HOST-SUFFIX,szbdyd.com,BiliBili视频
 HOST,upos-hz-mirrorakam.akamaized.net,BiliBili视频

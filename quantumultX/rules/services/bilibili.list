@@ -1,6 +1,6 @@
 ## BiliBili
-## version: 0.1.0
-## updated: 2026-09-28
+## version: 0.2.0
+## updated: 2026-12-17
 ## Loaded with force-policy=BiliBili.
 
 HOST,apiintl.biliapi.net,BiliBili
@@ -20,6 +20,9 @@ HOST-SUFFIX,biligame.net,BiliBili
 HOST-SUFFIX,biliintl.co,BiliBili
 HOST-SUFFIX,bilivideo.cn,BiliBili
 HOST-SUFFIX,bilivideo.com,BiliBili
+HOST-SUFFIX,bilivideo.net,BiliBili
 HOST-SUFFIX,hdslb.com,BiliBili
 HOST-SUFFIX,im9.com,BiliBili
+HOST-SUFFIX,smtcdns.com,BiliBili
 HOST-SUFFIX,smtcdns.net,BiliBili
+HOST-SUFFIX,szbdyd.com,BiliBili
