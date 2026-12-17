@@ -9,9 +9,18 @@
 - `png/`：50 張透明 RGBA 128×128 PNG，供 Quantumult X 直接引用。
 - `svg/`：50 張獨立可編輯向量檔（`viewBox="0 0 64 64"`，無外部字型、圖片或指令碼）。
 - `map.json`：完整對應 `qx-ios.conf` 與 `qx-macos.conf` 的全部策略組與遠端規則標籤。
+- `gallery.json`：Quantumult X 原生圖庫入口，所有圖檔由 QxRuleSet 自行維護。
 - `tools/`：零第三方依賴重建、預覽、套用與驗證工具。
 
 ## 發佈與引用
+
+在 Quantumult X 的圖標選擇器（策略或規則的 **Icon**）點 **＋**，加入下列圖庫網址。在 Mac 與 iOS 各匯入一次即可；匯入只新增圖庫，不改分流或自動指派策略。
+
+```text
+https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/gallery.json
+```
+
+先選一個策略測試實際顯示，再批次套用；HTTP 可下載不等於客戶端已顯示。圖片 URL 與圖庫入口都不依賴第三方圖庫或 CDN。已上架的檔名保持不變；要固定策略設定所指的版本，就把下方圖檔 URL 的 `main` 換成發布 commit 的完整 SHA。單獨固定圖庫 JSON 本身不會固定其中的 URL；需要固定版本的圖庫檔可用 `tools/gallery.py --stdout --ref <完整 SHA>` 匯出。
 
 圖檔提交至公開倉庫 `quantumultX/icons/mineral-clear/` 並可透過 Raw 網址開啟後，即可在 macOS 與 iOS 引用：
 
@@ -30,6 +39,7 @@ python3 quantumultX/icons/mineral-clear/tools/apply.py quantumultX/qx-macos.conf
 
 ```sh
 python3 quantumultX/icons/mineral-clear/tools/build.py
+python3 quantumultX/icons/mineral-clear/tools/gallery.py --write
 python3 quantumultX/icons/mineral-clear/tools/check.py
 python3 quantumultX/icons/mineral-clear/tools/preview.py
 ```
