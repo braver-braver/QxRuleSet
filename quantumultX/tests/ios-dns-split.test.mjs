@@ -29,9 +29,15 @@ test('iOS template avoids single-point scoped DoH bindings so all domains get du
   assert.equal(doh.length, 1)
 })
 
-test('iOS routing remains direct-first and AI policy remains independent of DNS', () => {
+test('iOS routing remains direct-first and AI policies split ChatGPT (primary), Gemini/Antigravity, and Claude', () => {
   assert.match(config, /^final, direct$/m)
   assert.match(config, /^geoip, cn, direct$/m)
-  assert.match(config, /^static=海外AI, 🛡 AI联合安全节点, reject,/m)
-  assert.match(config, /ai-node-sifter\.js#provider=all/)
+  assert.match(config, /^static=OpenAi服务, 🤖 OpenAI安全节点, reject,/m)
+  assert.match(config, /^static=Gemini, ✨ Gemini安全节点, reject,/m)
+  assert.match(config, /^static=ClaudeAi服务, 🧠 Claude安全节点, reject,/m)
+  assert.doesNotMatch(config, /^static=海外AI,/m)
+  assert.match(config, /^15 3,15 \* \* \* .*ai-node-sifter\.js#provider=openai,/m)
+  assert.match(config, /^event-interaction .*ai-node-sifter\.js#provider=openai,/m)
+  assert.match(config, /^event-interaction .*ai-node-sifter\.js#provider=gemini,/m)
+  assert.match(config, /^event-interaction .*ai-node-sifter\.js#provider=claude,/m)
 })
