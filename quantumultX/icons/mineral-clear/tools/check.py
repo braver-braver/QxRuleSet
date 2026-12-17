@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Validate Mineral Clear PNGs/SVGs and prove applying icons does not alter routing."""
 import hashlib
+import json
 import struct
 import unittest
 from xml.etree import ElementTree
 from apply import MAP, OPTION, ROOT, STATIC_NAMES, TAG, apply
+from gallery import GALLERY, render
 
 BASE = "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png"
 
@@ -30,6 +32,23 @@ class IconsTest(unittest.TestCase):
             svg = ElementTree.parse(ROOT / "svg" / f"{ident}.svg").getroot()
             self.assertEqual(svg.attrib["viewBox"], "0 0 64 64")
         self.assertEqual(len(hashes), len(icon_ids))
+
+    def test_gallery(self):
+        self.assertEqual(GALLERY.read_bytes(), render().encode("utf-8"))
+        icons = json.loads(render())["icons"]
+        self.assertEqual(len(icons), len(MAP["icons"]))
+        self.assertEqual(
+            {item["url"]: item["name"] for item in icons},
+            {f"{BASE}/{key}.png": meta["label"] for key, meta in MAP["icons"].items()},
+        )
+        revision = "abc123" * 6 + "abcd"
+        pinned_icons = json.loads(render(revision))["icons"]
+        self.assertEqual(
+            [item["url"] for item in pinned_icons],
+            [item["url"].replace("/main/", f"/{revision}/") for item in icons],
+        )
+        with self.assertRaises(ValueError):
+            render("../another-repo")
 
     def test_profiles(self):
         for name in ("qx-ios.conf", "qx-macos.conf"):

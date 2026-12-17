@@ -1,0 +1,206 @@
+{
+  "name": "QxRuleSet · Mineral Clear",
+  "description": "QxRuleSet 原創彩色圖標 · 透明底 · macOS / iOS",
+  "icons": [
+    {
+      "name": "Global",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/global.png"
+    },
+    {
+      "name": "Cross-region",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/cross-region.png"
+    },
+    {
+      "name": "Region latency",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/region-latency.png"
+    },
+    {
+      "name": "All nodes",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/all-latency.png"
+    },
+    {
+      "name": "Overseas AI",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/overseas-ai.png"
+    },
+    {
+      "name": "AI safety group",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/ai-safe.png"
+    },
+    {
+      "name": "Ad block",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/adblock.png"
+    },
+    {
+      "name": "Spotify",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/spotify.png"
+    },
+    {
+      "name": "BiliBili",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/bilibili.png"
+    },
+    {
+      "name": "BiliBili video",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/bilibili-video.png"
+    },
+    {
+      "name": "BiliBili PCDN",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/bilibili-pcdn.png"
+    },
+    {
+      "name": "Social",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/social.png"
+    },
+    {
+      "name": "Int'l media",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/intl-media.png"
+    },
+    {
+      "name": "Google",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/google.png"
+    },
+    {
+      "name": "Bing",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/bing.png"
+    },
+    {
+      "name": "Microsoft",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/microsoft.png"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/github.png"
+    },
+    {
+      "name": "Apple TV",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/apple-tv.png"
+    },
+    {
+      "name": "Apple",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/apple.png"
+    },
+    {
+      "name": "YouTube",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/youtube.png"
+    },
+    {
+      "name": "OpenAI",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/openai.png"
+    },
+    {
+      "name": "Claude",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/claude.png"
+    },
+    {
+      "name": "Gemini",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/gemini.png"
+    },
+    {
+      "name": "Grok",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/grok.png"
+    },
+    {
+      "name": "Antigravity",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/antigravity.png"
+    },
+    {
+      "name": "Apple updates",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/apple-update.png"
+    },
+    {
+      "name": "GitHub Pages",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/github-pages.png"
+    },
+    {
+      "name": "Direct",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/direct.png"
+    },
+    {
+      "name": "Adblock4limbo",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/adblock-limbo.png"
+    },
+    {
+      "name": "WeChat",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/wechat.png"
+    },
+    {
+      "name": "Vercel",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/vercel.png"
+    },
+    {
+      "name": "Docker",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/docker.png"
+    },
+    {
+      "name": "Steam",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/steam.png"
+    },
+    {
+      "name": "Steam direct",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/steam-direct.png"
+    },
+    {
+      "name": "HK health",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/hk-health.png"
+    },
+    {
+      "name": "HK latency",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/hk-latency.png"
+    },
+    {
+      "name": "TW health",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/tw-health.png"
+    },
+    {
+      "name": "TW latency",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/tw-latency.png"
+    },
+    {
+      "name": "JP health",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/jp-health.png"
+    },
+    {
+      "name": "JP latency",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/jp-latency.png"
+    },
+    {
+      "name": "SG health",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/sg-health.png"
+    },
+    {
+      "name": "SG latency",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/sg-latency.png"
+    },
+    {
+      "name": "KR health",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/kr-health.png"
+    },
+    {
+      "name": "KR latency",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/kr-latency.png"
+    },
+    {
+      "name": "US health",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/us-health.png"
+    },
+    {
+      "name": "US latency",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/us-latency.png"
+    },
+    {
+      "name": "UK health",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/uk-health.png"
+    },
+    {
+      "name": "UK latency",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/uk-latency.png"
+    },
+    {
+      "name": "Homebrew",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/homebrew.png"
+    },
+    {
+      "name": "AI updates",
+      "url": "https://raw.githubusercontent.com/braver-braver/QxRuleSet/main/quantumultX/icons/mineral-clear/png/ai-update.png"
+    }
+  ]
+}
