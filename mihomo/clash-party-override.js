@@ -278,6 +278,7 @@ const MACOS = {
   ["host","kuaitie.cloud","direct"],
   ["host","wangzhongyang.com","direct"],
   ["host","code.giot.edu.kg","direct"],
+  ["host","gpui-kit.com","direct"],
   ["host-suffix","vben.pro","direct"],
   ["host-suffix","todesk.com","direct"],
   ["host-suffix","gorm.io","direct"],

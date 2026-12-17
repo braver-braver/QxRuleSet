@@ -124,3 +124,11 @@ test('macOS mounts Grok and Steam, uses sticky US failover for Cursor, and avoid
   assert.ok(!cnList.includes('HOST-SUFFIX,codexcn.com,direct'), 'codexcn.com is already in filter_local')
   assert.ok(!cnList.includes('HOST,vben.pro,direct'), 'redundant with HOST-SUFFIX,vben.pro,direct')
 })
+
+test('gpui-kit.com uses exact-host direct via the macOS whitelist', () => {
+  const rules = readFileSync(new URL('../cn.list', import.meta.url), 'utf8')
+    .split(/\r?\n/).filter(line => !line.startsWith('#') && line.includes(',gpui-kit.com,'))
+  assert.deepEqual(rules, ['HOST,gpui-kit.com,direct'])
+  assert.ok(remote.some(line => line.includes('/cn.list,') &&
+    line.includes('force-policy=direct') && line.includes('enabled=true')))
+})
