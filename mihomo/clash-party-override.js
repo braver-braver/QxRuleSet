@@ -12,7 +12,7 @@ const RULE_BASE =
 
 // BEGIN generated QX macOS rules
 const MACOS = {
-"version":"2026.12.18.1",
+"version":"2026.12.18.2",
 "antigravity":["tw","sg","jp","us"],
 "routes":[
   ["host-suffix","github.io","github"],
@@ -34,6 +34,7 @@ const MACOS = {
   ["ip-cidr","100.64.0.0/10","direct"],
   ["ip-cidr","224.0.0.0/4","direct"],
   ["ip6-cidr","fe80::/10","direct"],
+  ["host","challenges.cloudflare.com","ai-challenge"],
   ["host-suffix","jsdelivr.net","global"],
   ["host-suffix","linux.do","global"],
   ["host-suffix","codexcn.com","direct"],
@@ -99,7 +100,6 @@ const MACOS = {
   ["host","ct.sendgrid.net","openai"],
   ["host-suffix","intercom.io","openai"],
   ["host-suffix","intercomcdn.com","openai"],
-  ["host","challenges.cloudflare.com","openai"],
   ["host","js.stripe.com","openai"],
   ["host","o207216.ingest.sentry.io","openai"],
   ["host","o33249.ingest.sentry.io","openai"],
@@ -869,7 +869,7 @@ const MACOS = {
 
 const QX_POLICY = {
   direct: "DIRECT", github: "🐙 GitHub", antigravity: "Antigravity",
-  "ai-update": "AI 应用更新", openai: "🤖 OpenAI", claude: "🧠 Claude",
+  "ai-challenge": "🛡 AI 人机验证", "ai-update": "AI 应用更新", openai: "🤖 OpenAI", claude: "🧠 Claude",
   gemini: "✨ Gemini", grok: "Grok", social: "💬 社交媒体",
   ads: "广告拦截", media: "📰 国际媒体", "apple-tv": "Apple TV",
   apple: "🍎 Apple", bing: "🔎 Bing", microsoft: "🪟 Microsoft",
@@ -1151,6 +1151,7 @@ function main(config) {
       tw: "🇹🇼 台湾", sg: "🇸🇬 新加坡", jp: "🇯🇵 日本", us: "🇺🇸 美国",
     })[id])),
     select("Grok", ["🇺🇸 美国", "🇸🇬 新加坡", "🇯🇵 日本", "🇹🇼 台湾", "🇬🇧 英国"]),
+    select("🛡 AI 人机验证", ["🧠 Claude", "🤖 OpenAI", "🇹🇼 台湾", "🇯🇵 日本", "🇸🇬 新加坡", "🇺🇸 美国", "🇬🇧 英国", "🚀 默认代理"]),
     select("AI 应用更新", ["🇹🇼 台湾", "🇯🇵 日本", "🇸🇬 新加坡", "🇺🇸 美国", "🇬🇧 英国", "DIRECT", "🚀 默认代理"]),
     select("Homebrew", ["DIRECT", "🇸🇬 新加坡", "🇺🇸 美国", "🚀 默认代理"]),
     select("Apple TV", ["🇺🇸 美国", "🇯🇵 日本", "🚀 默认代理", "DIRECT"]),

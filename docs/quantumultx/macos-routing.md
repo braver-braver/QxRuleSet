@@ -30,7 +30,7 @@ gemini.list → Gemini      → ✨ Gemini安全节点 → 手动指定节点
 
 各候选池使用 `server-tag-regex` 匹配 US / GB / JP / SG / TW（美国、英国、日本、新加坡、台湾），仅按节点标签预筛，不代表实际地区或账号权限已通过验证。首次导入可能默认选到 `reject`，需要手动选择真实节点；以后不会由定时或网络变化事件改写 AI 节点。三个服务可选不同出口；服务异常时由用户手动切换。普通服务的 `available` 健康故障切换机制不受影响。
 
-`[task_local]` 只保留地理位置检测、节点纯净度查询、策略流量查询、服务解锁查询四个手动 `event-interaction`，不调用 `ai-node-sifter.js`。仓库中的筛选脚本仍供 iOS 和既有其他配置使用，macOS 模板不会删除它。独立 `AI应用更新` 不跟随账号出口。
+`[task_local]` 保留地理位置检测、节点纯净度查询、策略流量查询、服务解锁查询，以及按需手动点击的 `Claude / OpenAI / Gemini 安全节点筛选` `event-interaction`（不设自动定时或网络变化切换，确保固定 AI 出口不会漂移）。共享 Cloudflare Turnstile（`challenges.cloudflare.com`）已脱离 `openai.list`，通过独立 `AI人机验证` 策略组与当前主力 AI 出口对齐；独立 `AI应用更新` 不跟随账号出口。
 
 ## 更新与验收
 

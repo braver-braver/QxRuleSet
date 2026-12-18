@@ -102,7 +102,7 @@ test('single-provider OpenAI and Gemini probes enforce strict provider-authored 
   assert.equal((await okOpenai.context.testNode('openai', 'US-01')).status, 'pass')
 })
 
-test('macOS uses separate manual-only AI policies without changing iOS joint verification', () => {
+test('macOS uses separate fixed AI policies with manual-only sifter interactions (no cron or event-network)', () => {
   for (const [provider, policy, pool] of [
     ['openai', 'OpenAi服务', '🤖 OpenAI安全节点'],
     ['claude', 'ClaudeAi服务', '🧠 Claude安全节点'],
@@ -111,8 +111,15 @@ test('macOS uses separate manual-only AI policies without changing iOS joint ver
     assert.ok(mac.includes('static=' + policy + ', ' + pool + ', reject,'))
     const row = mac.split('\n').find(s => s.includes('/rules/ai/' + provider + '.list,'))
     assert.ok(row && row.includes('force-policy=' + policy), provider)
+    assert.equal(
+      (mac.match(new RegExp('^event-interaction [^\\n]*ai-node-sifter\\.js#provider=' + provider + '(?:,|&)', 'gm')) || []).length,
+      1,
+      'missing manual interaction on macOS for ' + provider
+    )
   }
-  assert.doesNotMatch(mac, /ai-node-sifter\.js#/)
+  assert.doesNotMatch(mac, /^[0-9, *]+ https:[^\n]*ai-node-sifter\.js/m)
+  assert.doesNotMatch(mac, /^event-network [^\n]*ai-node-sifter\.js/m)
+  assert.doesNotMatch(mac, /ai-node-sifter\.js#provider=all/)
   assert.match(mac, /^final, proxy$/m)
 })
 

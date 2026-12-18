@@ -17,7 +17,7 @@ const local = section(mac, 'filter_local')
 const remote = section(mac, 'filter_remote')
 const tasks = section(mac, 'task_local')
 
-test('macOS AI providers have independent sticky exits and only manual diagnostics', () => {
+test('macOS AI providers have independent sticky exits and manual-only sifter + diagnostics', () => {
   for (const [service, policyName, pool] of [
     ['openai', 'OpenAi服务', '🤖 OpenAI安全节点'],
     ['claude', 'ClaudeAi服务', '🧠 Claude安全节点'],
@@ -30,12 +30,23 @@ test('macOS AI providers have independent sticky exits and only manual diagnosti
     assert.ok(candidate && /台湾|台灣|🇹🇼/.test(candidate))
   }
   assert.ok(!policy.some(x => x.startsWith('static=海外AI,')))
-  assert.equal(tasks.length, 4)
-  assert.ok(tasks.every(x => x.startsWith('event-interaction ')))
-  assert.ok(!tasks.some(x => x.includes('ai-node-sifter.js')))
+  assert.equal(tasks.length, 7)
+  assert.ok(tasks.every(x => x.startsWith('event-interaction ')), 'macOS must not run scheduled cron or event-network auto-switching')
+  for (const provider of ['claude', 'openai', 'gemini']) {
+    assert.equal(
+      tasks.filter(x => x.includes('ai-node-sifter.js#provider=' + provider + ',')).length,
+      1,
+      'missing manual sifter interaction for ' + provider
+    )
+  }
+  assert.ok(!tasks.some(x => x.includes('provider=all')))
   for (const filename of ['geo-query.js','node-reputation.js','traffic-check.js','streaming-ui-check.js']) {
     assert.ok(tasks.some(x => x.includes(filename)), filename)
   }
+  const challengePolicy = policy.find(x => x.startsWith('static=AI人机验证,'))
+  assert.ok(challengePolicy && challengePolicy.startsWith('static=AI人机验证, 🧠 Claude安全节点, 🤖 OpenAI安全节点,'),
+    'macOS AI人机验证 should align with Claude first and allow 1-click switch to OpenAI')
+  assert.ok(local.includes('host, challenges.cloudflare.com, AI人机验证'))
 })
 
 test('updater stays independent of AI fixed exits', () => {

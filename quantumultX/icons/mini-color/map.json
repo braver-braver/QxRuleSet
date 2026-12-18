@@ -86,6 +86,7 @@
     "🤖 OpenAI安全节点": "ai-safe",
     "🧠 Claude安全节点": "ai-safe",
     "✨ Gemini安全节点": "ai-safe",
+    "AI人机验证": "ai-safe",
     "AI应用更新": "ai-update"
   },
   "filter_remote": {
