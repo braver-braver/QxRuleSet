@@ -1,11 +1,13 @@
 ## AI desktop application updates
-## version: 0.1.0
-## updated: 2026-09-28
+## version: 0.2.0
+## updated: 2026-12-18
 ## Loaded with force-policy=AI应用更新.
 ## Keep this list narrow: download/update endpoints only.
 
 # ChatGPT / Codex Desktop Sparkle appcast and packages
 HOST,persistent.oaistatic.com,AI应用更新
+HOST,updates.oaistatic.com,AI应用更新
+HOST,releases.openai.com,AI应用更新
 
 # Claude Desktop packages / CDN
 HOST,downloads.claude.ai,AI应用更新

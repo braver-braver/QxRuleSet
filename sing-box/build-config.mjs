@@ -21,7 +21,7 @@ const AI = ["tw", "sg", "jp", "us", "gb"];
 const POLICIES = {
   google: ["tw", "global", "sg", "jp", "us", "hk", "direct"],
   grok: ["us", "sg", "jp", "tw", "gb"],
-  "ai-update": ["sg", "jp", "us", "gb", "direct", "global"],
+  "ai-update": ["tw", "jp", "sg", "us", "gb", "direct", "global"],
   github: ["global", "sg", "us", "hk", "tw", "direct"],
   social: ["global", "sg", "us", "hk", "jp", "direct"],
   media: ["global", "sg", "jp", "gb", "us", "hk", "tw", "direct"],
