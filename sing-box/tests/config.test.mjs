@@ -41,7 +41,7 @@ test("scoped rules beat their broad provider categories", () => {
     "store.steampowered.com": "global",
     "cm.steampowered.com": "direct",
     "download.steamcontent.com": "direct",
-    "foo.bilivideo.com": "bilibili-video",
+    "foo.bilivideo.com": "bilibili",
     "google.cn": "direct",
     "foo.google.cn": "direct",
   })) assert.equal(route(conf, host).outbound, "qxr-" + expected, host);

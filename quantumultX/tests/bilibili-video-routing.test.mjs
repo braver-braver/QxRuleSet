@@ -44,7 +44,7 @@ test('video rules cover Bilibili video, live, and static CDN delivery hosts', ()
   for (const host of hosts) assert.ok(video.some(r => matches(r, host)), host)
   for (const host of unrelated) assert.ok(!video.some(r => matches(r, host)), host)
   assert.ok(video.every(r => r.length === 3 &&
-    ['HOST', 'HOST-SUFFIX'].includes(r[0]) && r[2] === 'BiliBili视频'))
+    ['HOST', 'HOST-SUFFIX'].includes(r[0]) && r[2] === 'BiliBili'))
   assert.equal(video.length, 9, 'expected curated Bilibili CDN host set')
 })
 
@@ -78,18 +78,17 @@ test('optional PCDN policy covers only known problematic hostname families', () 
 })
 
 for (const platform of ['ios', 'macos']) {
-  test(platform + ': BiliBili and BiliBili视频 are direct-only so CDN hits nearest local node without proxy traffic', () => {
+  test(platform + ': BiliBili and video CDN are unified under a single direct-only BiliBili policy', () => {
     const conf = file('qx-' + platform + '.conf')
     const policies = conf.split('[policy]')[1]?.split(/\n\[/)[0]
     assert.ok(policies, 'policy section missing')
-    const group = policies.split(/\r?\n/).find(s => s.startsWith('static=BiliBili视频,'))
+    const legacyGroup = policies.split(/\r?\n/).find(s => s.startsWith('static=BiliBili视频,'))
     const original = policies.split(/\r?\n/).find(s => s.startsWith('static=BiliBili,'))
-    assert.ok(group && original, 'both video and BiliBili groups required')
+    assert.ok(!legacyGroup, 'redundant BiliBili视频 policy should be merged into BiliBili')
+    assert.ok(original, 'BiliBili direct-only policy required')
     assert.match(original, /^static=BiliBili, direct, reject,/)
-    assert.match(group, /^static=BiliBili视频, direct, reject,/)
     for (const forbidden of ['proxy', '香港', '台湾', '日本', '全球策略']) {
       assert.ok(!original.includes(forbidden), 'BiliBili must not route to proxy: ' + forbidden)
-      assert.ok(!group.includes(forbidden), 'BiliBili视频 must not route to proxy: ' + forbidden)
     }
   })
 
@@ -110,7 +109,7 @@ for (const platform of ['ios', 'macos']) {
     assert.match(pcdnEntry, /, *force-policy=reject(?:,|$)/)
     assert.match(pcdnEntry, /, *inserted-resource=true(?:,|$)/)
     assert.match(pcdnEntry, /, *enabled=false(?:,|$)/)
-    assert.match(videoEntry, /, *force-policy=BiliBili视频(?:,|$)/)
+    assert.match(videoEntry, /, *force-policy=BiliBili(?:,|$)/)
     assert.match(videoEntry, /, *inserted-resource=true(?:,|$)/)
     assert.match(videoEntry, /, *enabled=true(?:,|$)/)
     assert.match(normalEntry, /, *force-policy=BiliBili(?:,|$)/)

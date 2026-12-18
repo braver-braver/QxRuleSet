@@ -12,19 +12,19 @@ const RULE_BASE =
 
 // BEGIN generated QX macOS rules
 const MACOS = {
-"version":"2026.12.18.2",
+"version":"2026.12.18.3",
 "antigravity":["tw","sg","jp","us"],
 "routes":[
   ["host-suffix","github.io","github"],
-  ["host-suffix","bilivideo.cn","bilibili-video"],
-  ["host-suffix","bilivideo.com","bilibili-video"],
-  ["host-suffix","bilivideo.net","bilibili-video"],
-  ["host-suffix","acgvideo.com","bilibili-video"],
-  ["host-suffix","hdslb.com","bilibili-video"],
-  ["host-suffix","smtcdns.net","bilibili-video"],
-  ["host-suffix","smtcdns.com","bilibili-video"],
-  ["host-suffix","szbdyd.com","bilibili-video"],
-  ["host","upos-hz-mirrorakam.akamaized.net","bilibili-video"],
+  ["host-suffix","bilivideo.cn","bilibili"],
+  ["host-suffix","bilivideo.com","bilibili"],
+  ["host-suffix","bilivideo.net","bilibili"],
+  ["host-suffix","acgvideo.com","bilibili"],
+  ["host-suffix","hdslb.com","bilibili"],
+  ["host-suffix","smtcdns.net","bilibili"],
+  ["host-suffix","smtcdns.com","bilibili"],
+  ["host-suffix","szbdyd.com","bilibili"],
+  ["host","upos-hz-mirrorakam.akamaized.net","bilibili"],
   ["host","daily-cloudcode-pa.googleapis.com","antigravity"],
   ["host-suffix","local","direct"],
   ["ip-cidr","192.168.0.0/16","direct"],
@@ -874,7 +874,7 @@ const QX_POLICY = {
   ads: "广告拦截", media: "📰 国际媒体", "apple-tv": "Apple TV",
   apple: "🍎 Apple", bing: "🔎 Bing", microsoft: "🪟 Microsoft",
   youtube: "▶️ YouTube", google: "🔎 Google", spotify: "🎵 Spotify",
-  "bilibili-video": "BiliBili 视频", bilibili: "📺 BiliBili",
+  bilibili: "📺 BiliBili",
   global: "🚀 默认代理", homebrew: "Homebrew", us: "🇺🇸 美国", sg: "🇸🇬 新加坡",
 };
 
@@ -1155,7 +1155,6 @@ function main(config) {
     select("AI 应用更新", ["🇹🇼 台湾", "🇯🇵 日本", "🇸🇬 新加坡", "🇺🇸 美国", "🇬🇧 英国", "DIRECT", "🚀 默认代理"]),
     select("Homebrew", ["DIRECT", "🇸🇬 新加坡", "🇺🇸 美国", "🚀 默认代理"]),
     select("Apple TV", ["🇺🇸 美国", "🇯🇵 日本", "🚀 默认代理", "DIRECT"]),
-    select("BiliBili 视频", ["DIRECT", "REJECT"]),
     select("广告拦截", ["REJECT", "DIRECT", "🚀 默认代理"]),
 
     select("📰 国际媒体", [
