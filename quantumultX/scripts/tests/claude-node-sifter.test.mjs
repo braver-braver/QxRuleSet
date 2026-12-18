@@ -184,3 +184,32 @@ test('Claude web 204 without a page must not be a PASS', async () => {
   assert.equal(result.status, 'uncertain')
   assert.equal(requests.length, 1)
 })
+
+test('Claude official app-unavailable-in-region redirect and title return FAIL (never PASS)', async () => {
+  const validApi = {
+    statusCode: 401,
+    body: '{"type":"error","error":{"type":"authentication_error","message":"invalid key"}}'
+  }
+  for (const location of [
+    'https://claude.ai/app-unavailable-in-region',
+    'https://www.anthropic.com/app-unavailable-in-region?ref=claude',
+    '/app-unavailable-in-region'
+  ]) {
+    const { result, requests } = await probe(validApi, {
+      statusCode: 302, headers: { Location: location }, body: ''
+    })
+    assert.equal(result.status, 'fail', location)
+    assert.equal(requests.length, 1, 'region redirect must fail immediately without calling API')
+  }
+  const landing = await probe(validApi, {
+    statusCode: 200,
+    body: '<html><head><title>App unavailable in region | Claude by Anthropic</title></head></html>'
+  })
+  assert.equal(landing.result.status, 'fail')
+
+  const apiBlocked = await probe({
+    statusCode: 400,
+    body: '{"type":"error","error":{"message":"Access to Anthropic models is not allowed from unsupported countries, regions, or territories."}}'
+  })
+  assert.equal(apiBlocked.result.status, 'fail')
+})

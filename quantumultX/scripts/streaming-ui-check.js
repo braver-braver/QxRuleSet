@@ -1,10 +1,10 @@
 /***
- * 服务解锁检测 v3.5.1 (AI + 流媒体 + Google 送中检测)
+ * 服务解锁检测 v3.6.0 (AI + 流媒体 + Google 送中检测)
  *
  * 基于 KOP-XIAO/QuantumultX streaming-ui-check.js 重构维护
  * Thanks to: Hyseen, AtlantisGawrGura, CoiaPrant, Netflixxp
  *
- * 更新: 2026-11-12
+ * 更新: 2026-12-18
  *
  * ★ 重点检测: Claude (Web + API) / ChatGPT (Web + API) / Gemini (Web + API)
  * ★ Google 送中检测: 观察大陆站重定向线索，避免把页面语言误判为出口位置
@@ -42,6 +42,7 @@ const CLAUDE_API_URL     = 'https://api.anthropic.com/v1/models'
 // --- ChatGPT / OpenAI ---
 const CHATGPT_WEB_URL    = 'https://chatgpt.com'
 const CHATGPT_TRACE_URL  = 'https://chatgpt.com/cdn-cgi/trace'
+const CHATGPT_MOBILE_URL = 'https://ios.chat.openai.com/public-api/mobile/server_status/v1'
 const OPENAI_API_URL     = 'https://api.openai.com/v1/models'
 
 // --- Gemini / Google AI ---
@@ -246,6 +247,38 @@ function isOpenAIInvalidKeyResponse(body) {
   } catch (_) {
     return false
   }
+}
+
+function isOpenAIMobileStatusResponse(body) {
+  try {
+    const parsed = JSON.parse(String(body || '{}'))
+    return !!parsed && typeof parsed === 'object' && !Array.isArray(parsed) &&
+      typeof parsed.status === 'string' && parsed.status.length > 0
+  } catch (_) {
+    return false
+  }
+}
+
+function parseGeminiWebAvailability(body) {
+  const m = String(body || '').match(/\\?"45631641\\?"\s*:\s*(true|false)/i)
+  if (!m) return null
+  return m[1].toLowerCase() === 'true'
+}
+
+function isGeminiRegionRedirect(resp) {
+  const status = Number(resp && resp.statusCode)
+  if ([301, 302, 303, 307, 308].indexOf(status) === -1) return false
+  const location = getHeader(resp && resp.headers, 'location').trim()
+  if (!location) return false
+  let path = ''
+  if (/^\/(?!\/)/.test(location)) {
+    path = location.split(/[?#]/)[0]
+  } else {
+    const found = location.match(/^https:\/\/([a-z0-9.-]+)(?::443)?(\/[^?#]*)?(?:[?#]|$)/i)
+    if (!found || found[1].toLowerCase() !== 'gemini.google.com') return false
+    path = found[2] || '/'
+  }
+  return /^\/(?:faq|unsupported)(?:\/|$)/i.test(path)
 }
 
 // The Generative Language REST API uses google.rpc.ErrorInfo with a service
@@ -531,7 +564,27 @@ function testChatGPT() {
       let contentType = getHeader(resp.headers, 'content-type').toLowerCase()
       let redirect = [301, 302, 303, 307, 308].indexOf(s) >= 0
       if (isWebChallenge(resp, body)) {
-        result.ChatGPT = "<b>ChatGPT: </b>验证拦截" + arrow + "⟦" + f + "⟧ ⚠️"
+        // chatgpt.com often serves CF Managed Challenge to non-browser clients;
+        // check the lightweight official ChatGPT mobile status endpoint to clarify App availability.
+        let appNote = ''
+        let appBlocked = false
+        try {
+          const mobile = await fetchWithTimeout({
+            url: CHATGPT_MOBILE_URL,
+            opts: opts_noRedirect,
+            timeout: Math.min(TIMEOUTS.api, 3000),
+            headers: { 'User-Agent': UA }
+          })
+          const mb = (mobile.body || '').toLowerCase()
+          if (mobile.statusCode === 451 || hasStructuredRegionBlock(mb) || hasExplicitRegionMessage(mb)) {
+            appBlocked = true
+          } else if (mobile.statusCode === 200 && isOpenAIMobileStatusResponse(mobile.body)) {
+            appNote = ' (App 接口可达)'
+          }
+        } catch (_) {}
+        result.ChatGPT = appBlocked
+          ? "<b>ChatGPT: </b>未支持" + arrow + "⟦" + f + "⟧ 🚫"
+          : "<b>ChatGPT: </b>验证拦截" + appNote + arrow + "⟦" + f + "⟧ ⚠️"
       } else if (s === 451 || hasStructuredRegionBlock(body) ||
           ((s === 403 || contentType.indexOf('text/plain') !== -1) && hasExplicitRegionMessage(body))) {
         result.ChatGPT = "<b>ChatGPT: </b>未支持" + arrow + "⟦" + f + "⟧ 🚫"
@@ -612,7 +665,8 @@ function testGemini() {
       let redirect = [301, 302, 303, 307, 308].indexOf(s) >= 0
       if (isWebChallenge(resp, body)) {
         result.Gemini = "<b>Gemini: </b>验证拦截 ⚠️"
-      } else if (s === 451 || (s === 403 && (hasStructuredRegionBlock(body) || hasExplicitRegionMessage(body)))) {
+      } else if (s === 451 || isGeminiRegionRedirect(resp) ||
+          (s === 403 && (hasStructuredRegionBlock(body) || hasExplicitRegionMessage(body)))) {
         result.Gemini = "<b>Gemini: </b>未支持 🚫"
       } else if (s === 403) {
         result.Gemini = "<b>Gemini: </b>访问受限 (403) ⚠️"
@@ -623,7 +677,14 @@ function testGemini() {
           ? "<b>Gemini: </b>登录跳转 (解锁未证实) ⚠️"
           : "<b>Gemini: </b>重定向异常 ⚠️"
       } else if (s === 200) {
-        result.Gemini = "<b>Gemini: </b>网页可达 (解锁未证实) ⚠️"
+        const webAvail = parseGeminiWebAvailability(resp.body)
+        if (webAvail === false) {
+          result.Gemini = "<b>Gemini: </b>未支持 (45631641=false) 🚫"
+        } else if (webAvail === true) {
+          result.Gemini = "<b>Gemini: </b>网页可达 (45631641=true，账号未验证) ✅"
+        } else {
+          result.Gemini = "<b>Gemini: </b>网页可达 (解锁未证实) ⚠️"
+        }
       } else {
         result.Gemini = "<b>Gemini: </b>异常 (" + s + ") ❗️"
       }

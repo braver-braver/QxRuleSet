@@ -1,7 +1,7 @@
 /**
  * AI Node Sifter for Quantumult X
- * version: 0.3.4
- * updated: 2026-12-17
+ * version: 0.4.0
+ * updated: 2026-12-18
  *
  * Goal:
  * - keep AI traffic on a node that is actually accepted by the provider
@@ -19,13 +19,15 @@
  * event-interaction .../ai-node-sifter.js#provider=openai
  * event-interaction .../ai-node-sifter.js#provider=claude
  * event-interaction .../ai-node-sifter.js#provider=gemini
- * event-interaction .../ai-node-sifter.js#provider=all (shared AI exit)
+ * event-interaction .../ai-node-sifter.js#provider=all (legacy shared AI exit)
  * event-network .../ai-node-sifter.js#provider=all&mode=sticky&trigger=network&delay=7 (legacy macOS configurations)
  */
 
+const VERSION = "0.4.0"
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 const CONCURRENCY = 3
-// One iOS scan checks three remote providers per candidate: limit fanout.
+// Limit candidate fanout so large airport subscriptions do not time out QX tasks.
+const MAX_SINGLE_SCAN = 12
 const MAX_JOINT_SCAN = 9
 const TIMEOUT = 7000
 const TRACE_TIMEOUT = 4500
@@ -39,7 +41,12 @@ const PROVIDERS = {
     policy: "🤖 OpenAI安全节点",
     preferredRegions: ["US", "GB", "JP", "SG", "TW"],
     traceUrl: "https://chatgpt.com/cdn-cgi/trace",
+    fallbackTraceUrls: [
+      "https://api.openai.com/cdn-cgi/trace",
+      "https://cp.cloudflare.com/cdn-cgi/trace"
+    ],
     webUrl: "https://chatgpt.com",
+    mobileStatusUrl: "https://ios.chat.openai.com/public-api/mobile/server_status/v1",
     apiUrl: "https://api.openai.com/v1/models"
   },
   claude: {
@@ -47,6 +54,7 @@ const PROVIDERS = {
     policy: "🧠 Claude安全节点",
     preferredRegions: ["US", "GB", "JP", "SG", "TW"],
     traceUrl: "https://claude.ai/cdn-cgi/trace",
+    fallbackTraceUrls: ["https://cp.cloudflare.com/cdn-cgi/trace"],
     webUrl: "https://claude.ai",
     apiUrl: "https://api.anthropic.com/v1/models"
   },
@@ -54,8 +62,13 @@ const PROVIDERS = {
     name: "Gemini",
     policy: "✨ Gemini安全节点",
     preferredRegions: ["US", "JP", "SG", "GB", "TW"],
-    traceUrl: "https://www.cloudflare.com/cdn-cgi/trace",
-    fallbackTraceUrls: ["https://ipwho.is/", "https://ipapi.co/json/"],
+    traceUrl: "https://cp.cloudflare.com/cdn-cgi/trace",
+    fallbackTraceUrls: [
+      "https://cloudflare.com/cdn-cgi/trace",
+      "https://www.cloudflare.com/cdn-cgi/trace",
+      "https://ipwho.is/",
+      "https://ipapi.co/json/"
+    ],
     webUrl: "https://gemini.google.com/app",
     apiUrl: "https://generativelanguage.googleapis.com/v1beta/models?key=AIzaTest00000000000000000000000000"
   },
@@ -195,19 +208,32 @@ function fetchWithTimeout(request) {
 
 function hasRegionBlock(body) {
   let t = String(body || "").toLowerCase()
-  return /"unsupported_(?:country|region)"\s*:\s*true/.test(t) ||
+  return (/"(?:status|code)"\s*:\s*"(?:failed_precondition|unsupported_country)"/.test(t) &&
+      /location|region|country/.test(t)) ||
+    /"unsupported_(?:country|region)"\s*:\s*true/.test(t) ||
     /"(?:code|reason)"\s*:\s*"unsupported_(?:country|region)[^"]*"/.test(t) ||
     t.indexOf("country not supported") >= 0 ||
+    t.indexOf("country, region, or territory not supported") >= 0 ||
     t.indexOf("not available in your country") >= 0 ||
     t.indexOf("not available in your region") >= 0 ||
     t.indexOf("service is not available in your territory") >= 0 ||
+    t.indexOf("not allowed from unsupported countries") >= 0 ||
+    t.indexOf("location is not supported for the api use") >= 0 ||
     /(?:user )?location[^.]{0,40}(?:not supported|unsupported)/.test(t)
 }
 
+function pageTitle(body) {
+  let m = String(body || "").match(/<title[^>]*>([^<]*)<\/title>/i)
+  return m ? m[1].trim().toLowerCase() : ""
+}
+
 function isBotChallenge(resp, body) {
+  if (getHeader(resp && resp.headers, "cf-mitigated").toLowerCase() === "challenge") return true
+  if (/^(just a moment\b|checking your browser\b|verify you are human\b)/i.test(pageTitle(body))) return true
+  let status = Number(resp && resp.statusCode)
+  if (status !== 403 && status !== 503) return false
   let t = String(body || "").toLowerCase()
-  return getHeader(resp && resp.headers, "cf-mitigated").toLowerCase() === "challenge" ||
-    t.indexOf("challenge-platform") >= 0 ||
+  return t.indexOf("challenge-platform") >= 0 ||
     t.indexOf("cf-chl-") >= 0 ||
     t.indexOf("checking your browser") >= 0 ||
     t.indexOf("verify you are human") >= 0
@@ -314,12 +340,48 @@ function isTrustedOpenAIRedirect(resp) {
 function isTrustedGeminiRedirect(resp) {
   let location = getHeader(resp && resp.headers, "location").trim()
   if (!location) return false
+  if (isGeminiRegionRedirect(resp)) return false
   // QX was sent to the HTTPS gemini.google.com origin.
   if (/^\/(?!\/)/.test(location) || /^[?#]/.test(location)) return true
   let match = location.match(/^https:\/\/([a-z0-9.-]+)(?::443)?(?:[\/?#]|$)/i)
   if (!match) return false
   return ["accounts.google.com", "consent.google.com", "gemini.google.com"]
     .indexOf(match[1].toLowerCase()) >= 0
+}
+
+function isGeminiRegionRedirect(resp) {
+  let status = Number(resp && resp.statusCode)
+  if ([301, 302, 303, 307, 308].indexOf(status) === -1) return false
+  let location = getHeader(resp && resp.headers, "location").trim()
+  if (!location) return false
+  let path = ""
+  if (/^\/(?!\/)/.test(location)) {
+    path = location.split(/[?#]/)[0]
+  } else {
+    let found = location.match(/^https:\/\/([a-z0-9.-]+)(?::443)?(\/[^?#]*)?(?:[?#]|$)/i)
+    if (!found) return false
+    if (found[1].toLowerCase() !== "gemini.google.com") return false
+    path = found[2] || "/"
+  }
+  return /^\/(?:faq|unsupported)(?:\/|$)/i.test(path)
+}
+
+function parseGeminiWebAvailability(body) {
+  // Google WIZ_global_data encodes Gemini Web region availability in flag 45631641
+  // (either escaped \"45631641\":true or plain "45631641":true).
+  let m = String(body || "").match(/\\?"45631641\\?"\s*:\s*(true|false)/i)
+  if (!m) return null
+  return m[1].toLowerCase() === "true"
+}
+
+function isOpenAIMobileStatusEnvelope(body) {
+  try {
+    let parsed = JSON.parse(String(body || "{}"))
+    return !!parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
+      typeof parsed.status === "string" && parsed.status.length > 0
+  } catch (_) {
+    return false
+  }
 }
 
 async function testOpenAI(node, region, strict) {
@@ -337,14 +399,47 @@ async function testOpenAI(node, region, strict) {
   }
 
   let wb = String(web.body || "")
-  if (web.statusCode === 451 || hasRegionBlock(wb)) return { status: "fail", reason: "unsupported region", region: region }
-  if (isBotChallenge(web, wb) || web.statusCode === 403) return { status: "uncertain", reason: "web challenge/403", region: region }
-  if (strict && web.statusCode !== 200 &&
-      !([301, 302, 303, 307, 308].indexOf(web.statusCode) >= 0 &&
-        isTrustedOpenAIRedirect(web))) {
-    return { status: "uncertain", reason: "ChatGPT web unverified " + web.statusCode, region: region }
+  let wTitle = pageTitle(wb)
+  if (web.statusCode === 451 ||
+      /country not supported|unsupported country|not available in your country|not available in your region/i.test(wTitle) ||
+      (wb.trim().charAt(0) === "{" && hasRegionBlock(wb)) ||
+      (web.statusCode >= 400 && hasRegionBlock(wb))) {
+    return { status: "fail", reason: "unsupported region", region: region }
   }
-  if (web.statusCode < 200 || web.statusCode >= 400) return { status: "uncertain", reason: "web " + web.statusCode, region: region }
+  let webChallenged = isBotChallenge(web, wb)
+  let mobileVerified = false
+  if (webChallenged) {
+    // Cloudflare Managed Challenge on chatgpt.com often triggers on non-browser
+    // clients even on clean residential exits. Verify the lightweight official
+    // ChatGPT mobile status endpoint before falling through to the API check.
+    try {
+      let mobile = await fetchWithTimeout({
+        url: cfg.mobileStatusUrl,
+        opts: { policy: node, redirection: false },
+        timeout: TIMEOUT,
+        headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9" }
+      })
+      let mb = String(mobile.body || "")
+      if (mobile.statusCode === 451 || hasRegionBlock(mb)) {
+        return { status: "fail", reason: "mobile unsupported region", region: region }
+      }
+      if (mobile.statusCode === 200 && isOpenAIMobileStatusEnvelope(mb)) {
+        mobileVerified = true
+      } else {
+        return { status: "uncertain", reason: "web challenge & mobile " + mobile.statusCode, region: region }
+      }
+    } catch (_) {
+      return { status: "uncertain", reason: "web challenge & mobile network error", region: region }
+    }
+  } else {
+    if (web.statusCode === 403) return { status: "uncertain", reason: "web 403", region: region }
+    if (strict && web.statusCode !== 200 &&
+        !([301, 302, 303, 307, 308].indexOf(web.statusCode) >= 0 &&
+          isTrustedOpenAIRedirect(web))) {
+      return { status: "uncertain", reason: "ChatGPT web unverified " + web.statusCode, region: region }
+    }
+    if (web.statusCode < 200 || web.statusCode >= 400) return { status: "uncertain", reason: "web " + web.statusCode, region: region }
+  }
 
   try {
     let api = await fetchWithTimeout({
@@ -361,7 +456,13 @@ async function testOpenAI(node, region, strict) {
     if (strict) {
       if ((api.statusCode === 401 && isOpenAIInvalidKeyEnvelope(body)) ||
           (api.statusCode === 200 && hasOpenAIModelsEnvelope(body))) {
-        return { status: "pass", reason: "structured OpenAI API response", region: region }
+        return {
+          status: "pass",
+          reason: mobileVerified
+            ? "mobile status + structured OpenAI API response (web CF-challenged)"
+            : "structured OpenAI API response",
+          region: region
+        }
       }
       return { status: "uncertain", reason: "OpenAI API unverified " + api.statusCode, region: region }
     }
@@ -388,35 +489,52 @@ function anthropicApiErrorType(body) {
   }
 }
 
+function isClaudeRegionUnavailable(resp, titleText) {
+  if (/^app unavailable in region(?:\b|\s|\|)/i.test(String(titleText || "").trim())) return true
+  let status = Number(resp && resp.statusCode)
+  if ([301, 302, 303, 307, 308].indexOf(status) === -1) return false
+  let location = getHeader(resp && resp.headers, "location").trim()
+  if (!location) return false
+  let path = ""
+  if (/^\/(?!\/)/.test(location)) {
+    path = location.split(/[?#]/)[0]
+  } else {
+    let found = location.match(/^https:\/\/([a-z0-9.-]+)(?::443)?(\/[^?#]*)?(?:[?#]|$)/i)
+    if (!found) return false
+    let host = found[1].toLowerCase()
+    if (!["anthropic.com", "claude.com", "claude.ai"].some(domain =>
+      host === domain || host.endsWith("." + domain))) return false
+    path = found[2] || "/"
+  }
+  return /^\/app-unavailable-in-region\/?$/i.test(path)
+}
+
 function hasClaudeWebRegionBlock(resp, body) {
   let status = Number(resp && resp.statusCode)
   let text = String(body || "")
   let title = (text.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || ""
   // A normal HTML bundle may contain support/country/challenge strings in JS.
-  // Only the actual error-page title, structured JSON, or error HTTP status
-  // can establish a region block.
+  // Only the actual error-page title, official region redirect, structured JSON,
+  // or error HTTP status can establish a region block.
   return status === 451 ||
+    isClaudeRegionUnavailable(resp, title) ||
     /country not supported|not available in your country|not available in your region/i.test(title) ||
     (text.trim().charAt(0) === "{" && hasRegionBlock(text)) ||
     (status >= 400 && hasRegionBlock(text))
 }
 
 function claudeWebTitle(body) {
-  let m = String(body || "").match(/<title[^>]*>([^<]*)<\/title>/i)
-  return m ? m[1].trim().toLowerCase() : ""
+  return pageTitle(body)
 }
 
 function isClaudeWebChallenge(resp, body) {
-  let status = Number(resp && resp.statusCode)
-  // An actual challenge title is stronger evidence than JS bundle strings.
-  return getHeader(resp && resp.headers, "cf-mitigated").toLowerCase() === "challenge" ||
-    /^(just a moment\b|checking your browser\b|verify you are human\b)/i.test(claudeWebTitle(body)) ||
-    ((status === 403 || status === 503) && isBotChallenge(resp, body))
+  return isBotChallenge(resp, body)
 }
 
 function isClaudeTrustedRedirect(resp) {
   let location = getHeader(resp && resp.headers, "location").trim()
   if (!location || /\/cdn-cgi\/challenge(?:-platform)?(?:[\/?#]|$)/i.test(location)) return false
+  if (isClaudeRegionUnavailable(resp, "")) return false
   // The origin is HTTPS Claude. Relative paths and known first-party login
   // endpoints are normal; unknown portals and downgraded HTTP are not.
   if (/^\/(?!\/)/.test(location) || /^[?#]/.test(location)) return true
@@ -513,8 +631,16 @@ async function testGemini(node, region, strict) {
 
   let wb = String(web.body || "")
   let loc = getHeader(web.headers, "location").toLowerCase()
-  if (web.statusCode === 451 || hasRegionBlock(wb)) return { status: "fail", reason: "unsupported region", region: region }
+  if (web.statusCode === 451 || isGeminiRegionRedirect(web) ||
+      (web.statusCode >= 400 && hasRegionBlock(wb))) {
+    return { status: "fail", reason: "unsupported region", region: region }
+  }
+  if (isBotChallenge(web, wb)) return { status: "uncertain", reason: "web challenge", region: region }
   if (web.statusCode === 403) return { status: "uncertain", reason: "web 403", region: region }
+  let webAvail = web.statusCode === 200 ? parseGeminiWebAvailability(wb) : null
+  if (webAvail === false) {
+    return { status: "fail", reason: "Gemini Web unsupported in region (45631641=false)", region: region }
+  }
   let redirect = strict
     ? isTrustedGeminiRedirect(web)
     : (loc.indexOf("accounts.google.com") >= 0 ||
@@ -540,7 +666,13 @@ async function testGemini(node, region, strict) {
       if (((api.statusCode === 400 || api.statusCode === 401) &&
            isGeminiInvalidKeyEnvelope(body, api.statusCode)) ||
           (api.statusCode === 200 && hasGeminiModelsEnvelope(body))) {
-        return { status: "pass", reason: "structured Gemini API response", region: region }
+        return {
+          status: "pass",
+          reason: webAvail === true
+            ? "Gemini Web (45631641=true) + structured Gemini API response"
+            : "structured Gemini API response",
+          region: region
+        }
       }
       return { status: "uncertain", reason: "Gemini API unverified " + api.statusCode, region: region }
     }
@@ -680,16 +812,21 @@ function statusIcon(status) {
 }
 
 function render(cfg, action, selected, results, latency) {
-  let rows = (results || []).map(r => {
+  let list = results || []
+  let passCount = list.filter(r => r.status === "pass").length
+  let rows = list.map(r => {
     let ms = latencyOf(latency || {}, r.node)
     let l = Number.isFinite(ms) ? " · " + ms + " ms" : ""
     return statusIcon(r.status) + " " + escapeHtml(r.node) + " · " + escapeHtml(r.region || "?") + l + "<br><small>" + escapeHtml(r.reason) + "</small>"
   }).join("<br><br>")
 
   let content = "<p style='font-family:-apple-system;font-size:large'>"
-  content += "<b>" + escapeHtml(cfg.name) + " AI 安全节点</b><br><br>"
+  content += "<b>" + escapeHtml(cfg.name) + " AI 安全节点</b> <small>v" + escapeHtml(VERSION) + "</small><br><br>"
   content += escapeHtml(action) + "<br>"
   content += "当前选择：<b>" + escapeHtml(selected || FAIL_CLOSED) + "</b>"
+  if (list.length) {
+    content += "<br><small>本次校验：通过 " + passCount + " / 共测 " + list.length + "</small>"
+  }
   if (rows) content += "<br><br><hr>" + rows
   content += "</p>"
   return content
@@ -850,9 +987,17 @@ async function finish(cfg, action, selected, results, latency, args) {
   if (rememberedResult) excluded[rememberedResult.node] = true
 
   let scanTargets = candidates.filter(x => !excluded[x])
-  // Avoid an unbounded 3-provider HTTP fanout on a battery-powered iPhone.
+  // Pre-sort remaining candidates by latency when multiple nodes exist so fast,
+  // live nodes are probed first and dead nodes do not consume the scan cap.
+  let preLatency = scanTargets.length > 1 ? await benchmark(scanTargets) : {}
+  let hasPreLatency = scanTargets.some(node => Number.isFinite(latencyOf(preLatency, node)))
+  if (hasPreLatency) {
+    scanTargets = scanTargets.slice().sort((a, b) => latencyOf(preLatency, a) - latencyOf(preLatency, b))
+  }
+  // Avoid an unbounded HTTP fanout on large subscriptions.
   // Unknown/unscanned candidates never become an automatic direct/proxy fallback.
-  if (provider === "all") scanTargets = scanTargets.slice(0, MAX_JOINT_SCAN)
+  let scanCap = provider === "all" ? MAX_JOINT_SCAN : MAX_SINGLE_SCAN
+  scanTargets = scanTargets.slice(0, scanCap)
   let results = await mapLimit(scanTargets, CONCURRENCY, node => testNode(provider, node))
   if (rememberedResult) results.unshift(rememberedResult)
   if (currentResult) results.unshift(currentResult)
@@ -866,24 +1011,25 @@ async function finish(cfg, action, selected, results, latency, args) {
       if (!rejectedForThisScan && !(provider === "all" && current === FAIL_CLOSED)) {
         await setPolicy(policy, FAIL_CLOSED, args)
       }
-      await finish(cfg, "没有验证通过的节点，已 fail-closed", FAIL_CLOSED, results, {}, args)
+      await finish(cfg, "没有验证通过的节点，已 fail-closed", FAIL_CLOSED, results, preLatency, args)
       return
     }
 
     // Legacy single-provider sticky recovery preserves existing selections.
     // Combined AI fail-closed handling above does not keep confirmed-bad exits.
     if (current && candidates.indexOf(current) >= 0) {
-      await finish(cfg, "未找到可替代的验证节点，保留原选择并提醒", current, results, {}, args)
+      await finish(cfg, "未找到可替代的验证节点，保留原选择并提醒", current, results, preLatency, args)
       return
     }
 
     // If QX is already on reject and the remembered node was explicitly FAIL,
     // keep reject rather than restoring a known-bad exit.
-    await finish(cfg, "未找到验证通过的节点，当前保持 reject", FAIL_CLOSED, results, {}, args)
+    await finish(cfg, "未找到验证通过的节点，当前保持 reject", FAIL_CLOSED, results, preLatency, args)
     return
   }
 
-  let latency = await benchmark(safe.map(x => x.node))
+  let missingLatency = safe.map(x => x.node).filter(node => !Number.isFinite(latencyOf(preLatency, node)))
+  let latency = Object.assign({}, preLatency, missingLatency.length ? await benchmark(missingLatency) : {})
   let stickyRegion = ""
   if (currentResult && currentResult.region) stickyRegion = currentResult.region
   else if (rememberedResult && rememberedResult.region) stickyRegion = rememberedResult.region
