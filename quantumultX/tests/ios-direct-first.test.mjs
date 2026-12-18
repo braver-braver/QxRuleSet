@@ -34,10 +34,14 @@ const matchesHost = (rule, host) => {
   return false
 }
 
-test('iOS filter has exactly one last rule: final,direct (never default proxy)', () => {
+test('iOS filter has exactly one last rule: final,兜底策略 defaulting to direct with optional proxy switch', () => {
   const finals = rules.filter(rule => rule[0] === 'final')
-  assert.deepEqual(finals, [['final', 'direct']])
-  assert.deepEqual(rules.at(-1), ['final', 'direct'])
+  assert.deepEqual(finals, [['final', '兜底策略']])
+  assert.deepEqual(rules.at(-1), ['final', '兜底策略'])
+  const fallbackGroup = policies.find(p => p.startsWith('static=兜底策略,'))
+  assert.ok(fallbackGroup, 'missing 兜底策略 policy group on iOS')
+  assert.match(fallbackGroup, /^static=兜底策略, direct, proxy,/,
+    'iOS 兜底策略 must default to direct first and allow temporary switch to proxy')
   assert.ok(!iOS.match(/^[ \t]*running_mode_trigger\s*=\s*.*all_proxy/im),
     'network switch must not silently activate full proxy mode')
   assert.ok(rules.some(r => r[0] === 'geoip' && r[1] === 'cn' && r[2] === 'direct'),

@@ -93,7 +93,8 @@ test('iOS splits AI into ChatGPT (primary), Gemini (with Antigravity), and Claud
   }
   assert.equal((ios.match(/^[0-9, *]+ https:[^\n]*ai-node-sifter\.js#provider=openai(?:,|&)/gm) || []).length, 1)
   assert.doesNotMatch(ios, /ai-node-sifter\.js#provider=all/)
-  assert.match(ios, /^final, direct$/m)
+  assert.match(ios, /^final, 兜底策略$/m)
+  assert.match(ios, /^static=兜底策略, direct, proxy,/m)
 })
 
 test('single-provider OpenAI and Gemini probes enforce strict provider-authored validation by default', async () => {
