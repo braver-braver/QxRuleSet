@@ -1,7 +1,9 @@
 ## OpenAI / ChatGPT
-## version: 0.2.0
-## updated: 2026-09-28
+## version: 0.2.1
+## updated: 2026-12-18
 ## Loaded with force-policy=OpenAi服务.
+## Note: shared Cloudflare Turnstile (challenges.cloudflare.com) is routed via
+## the standalone AI人机验证 policy in [filter_local] so Claude/OpenAI do not conflict.
 
 # Core OpenAI / ChatGPT
 HOST-SUFFIX,chatgpt.com,OpenAi服务
@@ -15,11 +17,10 @@ HOST-SUFFIX,openaimerge.com,OpenAi服务
 HOST-SUFFIX,workos.com,OpenAi服务
 HOST-SUFFIX,workoscdn.com,OpenAi服务
 
-# Support / telemetry / challenge endpoints used by ChatGPT
+# Support / telemetry endpoints used by ChatGPT
 HOST,ct.sendgrid.net,OpenAi服务
 HOST-SUFFIX,intercom.io,OpenAi服务
 HOST-SUFFIX,intercomcdn.com,OpenAi服务
-HOST,challenges.cloudflare.com,OpenAi服务
 HOST,js.stripe.com,OpenAi服务
 HOST,o207216.ingest.sentry.io,OpenAi服务
 HOST,o33249.ingest.sentry.io,OpenAi服务

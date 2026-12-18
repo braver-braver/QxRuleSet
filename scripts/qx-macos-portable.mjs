@@ -119,7 +119,7 @@ export function readMacos() {
 
 export const POLICY = {
   "direct": "direct", "GitHub服务": "github", "Antigravity": "antigravity",
-  "AI应用更新": "ai-update", "OpenAi服务": "openai", "ClaudeAi服务": "claude",
+  "AI人机验证": "ai-challenge", "AI应用更新": "ai-update", "OpenAi服务": "openai", "ClaudeAi服务": "claude",
   "Gemini": "gemini", "Grok服务": "grok", "社交媒体": "social",
   "广告拦截": "ads", "国际媒体": "media", "AppleTV服务": "apple-tv",
   "苹果服务": "apple", "Bing服务": "bing", "微软服务": "microsoft",

@@ -84,3 +84,15 @@ test('macOS desktop download exceptions stay under the earlier AI updater group'
     assert.ok(updates.some(r => hits(r, host)), 'needs explicit updater exception')
   }
 })
+
+test('challenges.cloudflare.com is decoupled from openai.list into AI人机验证 on both platforms', () => {
+  const openai = parse(file('rules/ai/openai.list'))
+  assert.ok(!openai.some(r => hits(r, 'challenges.cloudflare.com')),
+    'challenges.cloudflare.com must not be hardcoded to OpenAi服务 (causes Claude Turnstile IP mismatch)')
+  const mac = file('qx-macos.conf')
+  const ios = file('qx-ios.conf')
+  assert.match(mac, /^host, challenges\.cloudflare\.com, AI人机验证$/m)
+  assert.match(ios, /^host, challenges\.cloudflare\.com, AI人机验证$/m)
+  assert.match(mac, /^static=AI人机验证, 🧠 Claude安全节点, 🤖 OpenAI安全节点,/m)
+  assert.match(ios, /^static=AI人机验证, 🤖 OpenAI安全节点, 🧠 Claude安全节点,/m)
+})
