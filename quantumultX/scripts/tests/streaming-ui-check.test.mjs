@@ -674,3 +674,58 @@ test('Claude region redirect checks first-party host/path, not arbitrary URL tex
   })
   assert.ok(valid.includes('Claude: </b>未支持'), valid)
 })
+
+test('Gemini 45631641 Wiz flag and /faq redirect accurately distinguish supported vs unsupported regions', async () => {
+  const blockedFlag = await probe({
+    'gemini.google.com': {
+      statusCode: 200,
+      body: '<html><title>Google Gemini</title><script>WIZ_global_data={"x":"\\"45631641\\":false"};</script></html>'
+    }
+  })
+  assert.ok(blockedFlag.includes('Gemini: </b>未支持 (45631641=false)'), blockedFlag)
+
+  const okFlag = await probe({
+    'gemini.google.com': {
+      statusCode: 200,
+      body: '<html><title>Google Gemini</title><script>WIZ_global_data={"x":"\\"45631641\\":true"};</script></html>'
+    }
+  })
+  assert.ok(okFlag.includes('Gemini: </b>网页可达 (45631641=true'), okFlag)
+
+  const faqRedirect = await probe({
+    'gemini.google.com': {
+      statusCode: 302,
+      headers: { Location: 'https://gemini.google.com/faq' },
+      body: ''
+    }
+  })
+  assert.ok(faqRedirect.includes('Gemini: </b>未支持'), faqRedirect)
+})
+
+test('ChatGPT CF challenge checks lightweight mobile status endpoint to clarify App availability', async () => {
+  const appOk = await probe({
+    'chatgpt.com': {
+      statusCode: 403,
+      headers: { 'cf-mitigated': 'challenge' },
+      body: '<html><title>Just a moment...</title></html>'
+    },
+    'ios.chat.openai.com': {
+      statusCode: 200,
+      body: '{"status":"normal","message":null}'
+    }
+  })
+  assert.ok(appOk.includes('ChatGPT: </b>验证拦截 (App 接口可达)'), appOk)
+
+  const appBlocked = await probe({
+    'chatgpt.com': {
+      statusCode: 403,
+      headers: { 'cf-mitigated': 'challenge' },
+      body: '<html><title>Just a moment...</title></html>'
+    },
+    'ios.chat.openai.com': {
+      statusCode: 451,
+      body: '{"error":"unsupported_country"}'
+    }
+  })
+  assert.ok(appBlocked.includes('ChatGPT: </b>未支持'), appBlocked)
+})

@@ -27,11 +27,17 @@ function mockNetwork(overrides = {}) {
   const calls = []
   const defaultResponses = {
     'chatgpt.com/cdn-cgi/trace': { statusCode: 200, body: 'fl=1\nloc=US\n' },
+    'api.openai.com/cdn-cgi/trace': { statusCode: 200, body: 'fl=1\nloc=US\n' },
     'claude.ai/cdn-cgi/trace': { statusCode: 200, body: 'loc=US\n' },
+    'cp.cloudflare.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=US\n' },
+    'cloudflare.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=US\n' },
     'www.cloudflare.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=US\n' },
     'ipwho.is/': { statusCode: 200, body: '{"success":true,"country_code":"US"}' },
     'ipapi.co/json/': { statusCode: 200, body: '{"country_code":"US"}' },
     'chatgpt.com/': { statusCode: 200, body: '<html><title>ChatGPT</title></html>' },
+    'ios.chat.openai.com/public-api/mobile/server_status/v1': {
+      statusCode: 200, body: '{"status":"normal","message":null}'
+    },
     'claude.ai/': { statusCode: 200, body: '<html><title>Claude</title></html>' },
     'gemini.google.com/app': { statusCode: 200, body: '<html><title>Gemini</title></html>' },
     'api.openai.com/v1/models': {
@@ -141,6 +147,7 @@ test('Taiwan exit passes only when OpenAI, Claude and Gemini verify the same TW 
   const taiwan = {
     'chatgpt.com/cdn-cgi/trace': { statusCode: 200, body: 'fl=1\nloc=TW\n' },
     'claude.ai/cdn-cgi/trace': { statusCode: 200, body: 'loc=TW\n' },
+    'cp.cloudflare.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=TW\n' },
     'www.cloudflare.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=TW\n' }
   }
   const { context, calls } = mockNetwork(taiwan)
@@ -157,6 +164,7 @@ test('Taiwan exit passes only when OpenAI, Claude and Gemini verify the same TW 
 
   const mismatch = mockNetwork({
     ...taiwan,
+    'cp.cloudflare.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=JP\n' },
     'www.cloudflare.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=JP\n' }
   })
   assert.equal((await mismatch.context.testNode('all', 'TW-01')).status, 'uncertain')
@@ -166,6 +174,8 @@ test('joint check survives Claude CF managed challenge and Gemini primary trace 
   const { context } = mockNetwork({
     'chatgpt.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=TW\n' },
     'claude.ai/cdn-cgi/trace': { statusCode: 200, body: 'loc=TW\n' },
+    'cp.cloudflare.com/cdn-cgi/trace': { statusCode: 403, body: '<html>blocked</html>' },
+    'cloudflare.com/cdn-cgi/trace': { statusCode: 403, body: '<html>blocked</html>' },
     'www.cloudflare.com/cdn-cgi/trace': { statusCode: 403, body: '<html>blocked</html>' },
     'ipwho.is/': { statusCode: 200, body: '{"success":true,"country_code":"TW"}' },
     'ipapi.co/json/': { statusCode: 403, body: '<!DOCTYPE html><title>Just a moment...</title>' },
@@ -205,6 +215,7 @@ test('generic API gateway HTTP errors must not count as common AI PASS', async (
 
 test('inconsistent exit region observations are inconclusive, not fully verified', async () => {
   const { context } = mockNetwork({
+    'cp.cloudflare.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=JP\n' },
     'www.cloudflare.com/cdn-cgi/trace': { statusCode: 200, body: 'loc=JP\n' }
   })
   const result = await context.testNode('all', 'US-01')
