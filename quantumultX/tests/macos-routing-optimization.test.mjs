@@ -39,11 +39,18 @@ test('macOS AI providers have independent sticky exits and only manual diagnosti
 })
 
 test('updater stays independent of AI fixed exits', () => {
-  assert.ok(policy.some(x => x.startsWith('static=AI应用更新,')))
+  const updaterPolicy = policy.find(x => x.startsWith('static=AI应用更新,'))
+  assert.ok(updaterPolicy && updaterPolicy.startsWith('static=AI应用更新, 🇨🇳 台湾顺选·健康, 🇯🇵 日本顺选·健康,'),
+    'AI应用更新 should prefer fast Taiwan/Japan health groups to avoid slow SJC Cloudflare downloads')
+  assert.ok(updaterPolicy.includes('🏕 地区优选·延迟') && updaterPolicy.includes('🌍 跨区顺选·健康'))
   const updaterIndex = remote.findIndex(x => x.includes('/rules/ai/updates.list,'))
   const aiIndex = remote.findIndex(x => x.includes('/rules/ai/openai.list,'))
   assert.ok(updaterIndex >= 0 && updaterIndex < aiIndex)
   assert.match(remote[updaterIndex], /force-policy=AI应用更新(?:,|$)/)
+  const updatesList = readFileSync(new URL('../rules/ai/updates.list', import.meta.url), 'utf8')
+  for (const host of ['persistent.oaistatic.com', 'updates.oaistatic.com', 'releases.openai.com']) {
+    assert.ok(updatesList.includes(`HOST,${host},AI应用更新`), host)
+  }
   assert.ok(local.includes('host-suffix, manus.im, 全球策略'))
 })
 
@@ -123,4 +130,12 @@ test('macOS mounts Grok and Steam, uses sticky US failover for Cursor, and avoid
   assert.ok(!cnList.includes('HOST-SUFFIX,linux.do,direct'), 'linux.do belongs to 全球策略 locally')
   assert.ok(!cnList.includes('HOST-SUFFIX,codexcn.com,direct'), 'codexcn.com is already in filter_local')
   assert.ok(!cnList.includes('HOST,vben.pro,direct'), 'redundant with HOST-SUFFIX,vben.pro,direct')
+})
+
+test('gpui-kit.com uses exact-host direct via the macOS whitelist', () => {
+  const rules = readFileSync(new URL('../cn.list', import.meta.url), 'utf8')
+    .split(/\r?\n/).filter(line => !line.startsWith('#') && line.includes(',gpui-kit.com,'))
+  assert.deepEqual(rules, ['HOST,gpui-kit.com,direct'])
+  assert.ok(remote.some(line => line.includes('/cn.list,') &&
+    line.includes('force-policy=direct') && line.includes('enabled=true')))
 })

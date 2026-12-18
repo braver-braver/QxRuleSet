@@ -12,7 +12,7 @@ const RULE_BASE =
 
 // BEGIN generated QX macOS rules
 const MACOS = {
-"version":"2026.12.17.2",
+"version":"2026.12.18.1",
 "antigravity":["tw","sg","jp","us"],
 "routes":[
   ["host-suffix","github.io","github"],
@@ -84,6 +84,8 @@ const MACOS = {
   ["host","antigravity-hub-auto-updater-974169037036.us-central1.run.app","antigravity"],
   ["host","antigravity-cli-auto-updater-974169037036.us-central1.run.app","antigravity"],
   ["host","persistent.oaistatic.com","ai-update"],
+  ["host","updates.oaistatic.com","ai-update"],
+  ["host","releases.openai.com","ai-update"],
   ["host","downloads.claude.ai","ai-update"],
   ["host","a-cdn.anthropic.com","ai-update"],
   ["host-suffix","chatgpt.com","openai"],
@@ -278,6 +280,7 @@ const MACOS = {
   ["host","kuaitie.cloud","direct"],
   ["host","wangzhongyang.com","direct"],
   ["host","code.giot.edu.kg","direct"],
+  ["host","gpui-kit.com","direct"],
   ["host-suffix","vben.pro","direct"],
   ["host-suffix","todesk.com","direct"],
   ["host-suffix","gorm.io","direct"],
@@ -1148,7 +1151,7 @@ function main(config) {
       tw: "🇹🇼 台湾", sg: "🇸🇬 新加坡", jp: "🇯🇵 日本", us: "🇺🇸 美国",
     })[id])),
     select("Grok", ["🇺🇸 美国", "🇸🇬 新加坡", "🇯🇵 日本", "🇹🇼 台湾", "🇬🇧 英国"]),
-    select("AI 应用更新", ["🇸🇬 新加坡", "🇯🇵 日本", "🇺🇸 美国", "🇬🇧 英国", "DIRECT", "🚀 默认代理"]),
+    select("AI 应用更新", ["🇹🇼 台湾", "🇯🇵 日本", "🇸🇬 新加坡", "🇺🇸 美国", "🇬🇧 英国", "DIRECT", "🚀 默认代理"]),
     select("Homebrew", ["DIRECT", "🇸🇬 新加坡", "🇺🇸 美国", "🚀 默认代理"]),
     select("Apple TV", ["🇺🇸 美国", "🇯🇵 日本", "🚀 默认代理", "DIRECT"]),
     select("BiliBili 视频", ["DIRECT", "REJECT"]),
