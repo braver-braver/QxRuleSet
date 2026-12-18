@@ -30,7 +30,8 @@ test('iOS template avoids single-point scoped DoH bindings so all domains get du
 })
 
 test('iOS routing remains direct-first and AI policies split ChatGPT (primary), Gemini/Antigravity, and Claude', () => {
-  assert.match(config, /^final, direct$/m)
+  assert.match(config, /^final, 兜底策略$/m)
+  assert.match(config, /^static=兜底策略, direct, proxy,/m)
   assert.match(config, /^geoip, cn, direct$/m)
   assert.match(config, /^static=OpenAi服务, 🤖 OpenAI安全节点, reject,/m)
   assert.match(config, /^static=Gemini, ✨ Gemini安全节点, reject,/m)

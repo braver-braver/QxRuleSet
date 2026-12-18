@@ -87,6 +87,7 @@
     "🧠 Claude安全节点": "ai-safe",
     "✨ Gemini安全节点": "ai-safe",
     "AI人机验证": "ai-safe",
+    "兜底策略": "direct",
     "AI应用更新": "ai-update"
   },
   "filter_remote": {
