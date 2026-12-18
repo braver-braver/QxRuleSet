@@ -41,7 +41,7 @@ quantumultX/rules/services/
 | `apple.list` | `苹果服务` | Apple / iCloud / App Store / Apple 基础服务 |
 | `apple-updates.list` | `direct` | Apple 系统更新、恢复与 Rosetta 更新的精确主机 |
 | `bilibili.list` | `BiliBili` | Bilibili Web / App / API、通用媒体和历史 Profile 兼容 |
-| `bilibili-video.list` | `BiliBili视频` | 可独立选择出口的视频传输主机（默认继承 `BiliBili`） |
+| `bilibili-video.list` | `BiliBili` | 高优先级视频/静态 CDN 主机（`inserted-resource=true`，与 `BiliBili` 合并为单一固定直连策略） |
 | `bilibili-pcdn.list`（可选） | `reject` | **默认关闭**，仅在确认特定 PCDN 主机异常后用于 A/B 排查 |
 | `wechat.list` | `direct` | WeChat / Weixin / 微信支付及兼容 IP |
 

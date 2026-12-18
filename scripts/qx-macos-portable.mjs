@@ -124,7 +124,7 @@ export const POLICY = {
   "广告拦截": "ads", "国际媒体": "media", "AppleTV服务": "apple-tv",
   "苹果服务": "apple", "Bing服务": "bing", "微软服务": "microsoft",
   "油管服务": "youtube", "谷歌服务": "google", "Spotify": "spotify",
-  "BiliBili视频": "bilibili-video", "BiliBili": "bilibili", "全球策略": "global",
+  "BiliBili": "bilibili", "全球策略": "global",
   "Homebrew服务": "homebrew", "🇺🇸 美国顺选·健康": "us", "🇸🇬 新加坡顺选·健康": "sg",
 };
 

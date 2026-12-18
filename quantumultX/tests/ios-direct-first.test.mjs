@@ -73,7 +73,7 @@ test('blacklist still routes explicit overseas services via their policy groups'
     ['steam.list', '全球策略'],
     ['vercel.list', '全球策略'],
     ['docker.list', '全球策略'],
-    ['bilibili-video.list', 'BiliBili视频']
+    ['bilibili-video.list', 'BiliBili']
   ])
   for (const [file, policy] of required) {
     const lines = remote.filter(s => s.includes('/' + file + ','))

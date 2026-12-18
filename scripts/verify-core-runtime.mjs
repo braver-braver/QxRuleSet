@@ -79,7 +79,7 @@ async function verifyMihomo() {
     "🔎 Google",
     "Homebrew",
     "🐙 GitHub",
-    "BiliBili 视频",
+    "📺 BiliBili",
     "🌐 全部节点",
   ];
   for (const name of requiredGroups) {

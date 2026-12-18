@@ -191,7 +191,7 @@ test("QX macOS policy exceptions precede broad service and GEOIP fallback", () =
     "opencode.ai": "🇸🇬 新加坡",
     "formulae.brew.sh": "Homebrew",
     "github.io": "🐙 GitHub",
-    "bilivideo.com": "BiliBili 视频",
+    "bilivideo.com": "📺 BiliBili",
   })) {
     const i = find(domain);
     assert.ok(i > -1 && cfg.rules[i].endsWith("," + policy), domain);
