@@ -147,6 +147,7 @@ quantumultX/quantumultX.conf
 
 - `17.0.0.0/8` 已从 `excluded_routes` 移除，避免 Apple / Apple TV 流量绕过 Quantumult X。
 - GitHub 域名已从 `dns_exclusion_list` 移除，使 GitHub 代理流量可以继续使用 Quantumult X 的远端解析机制。
+- `dns_exclusion_list` 统一维护了常见公共 Wi-Fi Captive Portal 探测域名（Apple / Android / Windows / Firefox / MIUI / vivo / `neverssl.com`）、微信连 Wi-Fi（`wifi.weixin.qq.com`）、主流酒店与航空机上 Wi-Fi 认证门户以及局域网/路由器本地管理域名，避免在 `no-system` + 公共 443 DoH 模式下导致公共 Wi-Fi 认证页无法弹出。
 - macOS 与 iPhone 模板都默认不设置 `udp_whitelist`，避免语音、视频、WebRTC 与游戏的高位 UDP 被误丢弃；严格白名单仅作为可选注释保留。
 
 
