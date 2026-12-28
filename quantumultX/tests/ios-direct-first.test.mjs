@@ -93,6 +93,8 @@ test('blacklist still routes explicit overseas services via their policy groups'
     remote.findIndex(s => s.includes('/steam.list,')),
     'steam-cn.list must precede steam.list so downloads stay direct')
   assert.match(iOS, /^dns_exclusion_list=.*\*\.cmbchina\.com/m)
+  assert.match(iOS, /^dns_exclusion_list=.*captive\.apple\.com/m)
+  assert.match(iOS, /^dns_exclusion_list=.*\*\.huazhu\.com/m)
   assert.ok(!remote.some(s => s.includes('/cn.list,')),
     'iOS uses final,direct and does not need the macOS developer cn.list whitelist')
   for (const keyword of ['github.com', 'chatgpt.com', 'youtube.com', 'claude.ai', 'grok.com', 'antigravity.google.com']) {
