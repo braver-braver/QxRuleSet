@@ -12,7 +12,7 @@ const RULE_BASE =
 
 // BEGIN generated QX macOS rules
 const MACOS = {
-"version":"2026.12.18.3",
+"version":"2026.12.28.2",
 "antigravity":["tw","sg","jp","us"],
 "routes":[
   ["host-suffix","github.io","github"],

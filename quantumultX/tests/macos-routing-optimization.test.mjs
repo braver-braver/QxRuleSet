@@ -130,7 +130,27 @@ test('macOS mounts Grok and Steam, uses sticky US failover for Cursor, and avoid
     remote.findIndex(x => x.includes('/rules/services/steam.list,')))
   assert.ok(remote.some(x => x.includes('/rules/services/vercel.list,') && x.includes('force-policy=全球策略')))
   assert.ok(remote.some(x => x.includes('/rules/services/docker.list,') && x.includes('force-policy=全球策略')))
-  assert.match(mac, /^dns_exclusion_list=.*\*\.cmbchina\.com/m)
+  const dnsExclLine = mac.match(/^dns_exclusion_list=(.+)$/m)?.[1] || ''
+  const dnsExcl = new Set(dnsExclLine.split(',').map(s => s.trim()).filter(Boolean))
+  for (const requiredExcl of [
+    '*.cmbchina.com',
+    'captive.apple.com',
+    'connectivitycheck.gstatic.com',
+    'msftconnecttest.com',
+    '*.msftncsi.com',
+    'detectportal.firefox.com',
+    'wifi.weixin.qq.com',
+    '*.huazhu.com',
+    '*.marriottwifi.com',
+    'ihgwifi.com',
+    '*.guestinternet.com',
+    '*.boingohotspot.net',
+    'gogoinflight.com',
+    '*.lan',
+    '*.local'
+  ]) {
+    assert.ok(dnsExcl.has(requiredExcl), 'macOS dns_exclusion_list missing ' + requiredExcl)
+  }
   const googlePolicy = policy.find(x => x.startsWith('static=谷歌服务, '))
   assert.ok(googlePolicy && googlePolicy.startsWith('static=谷歌服务, 🇨🇳 台湾顺选·健康, 🌍 跨区顺选·健康,'),
     'macOS Google services should default to non-HK Taiwan failover for Gemini/Antigravity OAuth alignment')
