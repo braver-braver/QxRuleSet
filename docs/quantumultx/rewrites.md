@@ -112,6 +112,7 @@ node --test quantumultX/rewrites/tests/rewrite-patterns.test.mjs
 ## 上游源码与授权
 
 - [iRingo WeatherKit](https://github.com/NSRingo/WeatherKit) — 源码许可证 Apache-2.0，运行时依赖 Apple 天气接口。
+- [BoxJS](https://github.com/chavyleung/scripts) — 可选脚本参数面板（`boxjs.rewrite.quanx.conf`，模板默认关闭）；仅在需要通过 Safari 访问 `http://boxjs.com` 调整 `iRingo WeatherKit` 等脚本设置（如日志等级）时临时开启，保存后即可关闭，已保存的参数保留在 QX 本地存储中。
 - [Adblock4limbo](https://github.com/limbopro/Adblock4limbo) — MIT，复杂网页净化逻辑跟随上游。
 - [ddgksf2013/Rewrite](https://github.com/ddgksf2013/Rewrite) / [ddgksf2013/Scripts](https://github.com/ddgksf2013/Scripts) — **未确认允许公开 Fork 的许可证**，不可默认复制大段实现。
 - [app2smile/rules](https://github.com/app2smile/rules) — 没有把部分会员增强功能引入默认模板。
