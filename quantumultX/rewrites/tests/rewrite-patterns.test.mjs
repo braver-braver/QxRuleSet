@@ -69,7 +69,19 @@ test("iOS template leaves every optional HTTPS Rewrite disabled", () => {
   const section = cfg.split("[rewrite_remote]\n")[1]?.split(/\n\[/)[0];
   assert.ok(section, "rewrite_remote section missing");
   const urls = section.split(/\r?\n/).filter((line) => line.startsWith("https://"));
-  assert.equal(urls.length, 6);
+  assert.equal(urls.length, 7);
+  assert.ok(
+    urls.some(
+      (line) =>
+        line.startsWith(
+          "https://raw.githubusercontent.com/chavyleung/scripts/master/box/rewrite/boxjs.rewrite.quanx.conf,"
+        ) &&
+        line.includes("tag=BoxJS") &&
+        line.includes("opt-parser=false") &&
+        line.trimEnd().endsWith("enabled=false")
+    ),
+    "iOS template should include optional BoxJS rewrite disabled by default"
+  );
   assert.ok(urls.every((line) => line.trimEnd().endsWith("enabled=false")));
   assert.ok(!/^\s*(?:p12|passphrase)\s*=\s*\S/m.test(cfg), "public template contains private MITM materials");
 });
