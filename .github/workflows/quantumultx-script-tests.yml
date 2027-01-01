@@ -8,22 +8,34 @@ on:
   push:
     branches:
       - main
-      - 'fix/**'
     paths:
       - 'quantumultX/scripts/**'
       - '.github/workflows/quantumultx-script-tests.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   qx-script-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
       - name: Check scripts syntax
         run: |
-          node --check quantumultX/scripts/streaming-ui-check.js
-          node --check quantumultX/scripts/ai-node-sifter.js
+          for file in quantumultX/scripts/*.js; do
+            node --check "$file"
+          done
       - name: Run Quantumult X regression tests
         run: node --test quantumultX/scripts/tests/*.test.mjs
