@@ -156,6 +156,7 @@ test('macOS mounts Grok and Steam, uses sticky US failover for Cursor, and avoid
     'macOS Google services should default to non-HK Taiwan failover for Gemini/Antigravity OAuth alignment')
   assert.ok(local.includes('host-suffix, cursor.com, 🇺🇸 美国顺选·健康'))
   assert.ok(local.includes('host-suffix, tabbit.ai, 全球策略'))
+  assert.ok(local.includes('host, events.mapbox.com, 广告拦截'))
 
   const cnList = readFileSync(new URL('../cn.list', import.meta.url), 'utf8')
     .split(/\r?\n/).map(x => x.trim()).filter(x => x && !x.startsWith('#'))
