@@ -151,23 +151,44 @@ function validateManifest(manifest) {
   }
 }
 
-async function fetchText(url) {
-  for (let attempt = 0; attempt < 2; attempt++) {
+function isRetryableHttpStatus(status) {
+  return status === 408 || status === 429 || (status >= 500 && status <= 599)
+}
+
+export async function fetchText(url, { fetchImpl = fetch, maxAttempts = 3, backoffMs = 1500 } = {}) {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 12000)
     try {
-      const response = await fetch(url, {
+      const response = await fetchImpl(url, {
         headers: { Accept: 'text/plain' }, redirect: 'error',
         signal: controller.signal
       })
-      if (!response.ok) throw new Error('HTTP ' + response.status)
+      if (!response.ok) {
+        const err = new Error('HTTP ' + response.status)
+        err.retryable = isRetryableHttpStatus(response.status)
+        throw err
+      }
       const bytes = Number(response.headers.get('content-length') || 0)
-      if (bytes > 2_000_000) throw new Error('Upstream too large')
+      if (bytes > 2_000_000) {
+        const err = new Error('Upstream too large')
+        err.retryable = false
+        throw err
+      }
       const text = await response.text()
-      if (text.length > 2_000_000) throw new Error('Upstream too large')
+      if (text.length > 2_000_000) {
+        const err = new Error('Upstream too large')
+        err.retryable = false
+        throw err
+      }
       return text
     } catch (error) {
-      if (attempt === 1) throw new Error('Cannot load ' + url + ': ' + error.message)
+      const retryable = error?.retryable !== false
+      if (!retryable || attempt === maxAttempts - 1) {
+        throw new Error('Cannot load ' + url + ': ' + error.message)
+      }
+      const delay = backoffMs * (attempt + 1)
+      if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay))
     } finally {
       clearTimeout(timer)
     }

@@ -50,7 +50,7 @@ jobs:
         run: |
           node --check scripts/sync-qx-upstreams.mjs
           node scripts/sync-qx-macos-cores.mjs --check
-          node --test quantumultX/tests/*.test.mjs mihomo/tests/*.test.mjs sing-box/tests/*.test.mjs
+          node --test quantumultX/tests/*.test.mjs quantumultX/rewrites/tests/*.test.mjs mihomo/tests/*.test.mjs sing-box/tests/*.test.mjs
 
       - name: Open or update one review-only pull request
         env:

@@ -15,8 +15,6 @@ on:
   push:
     branches:
       - main
-      - 'feat/**'
-      - 'fix/**'
     paths:
       - 'mihomo/**'
       - 'sing-box/**'
@@ -32,11 +30,22 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   mihomo-override-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
       - name: Check JavaScript syntax
         run: |
           node --check mihomo/clash-party-override.js
@@ -55,7 +64,13 @@ jobs:
     needs: mihomo-override-tests
     timeout-minutes: 7
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
       - name: Build synthetic subscription and runtime configs (no real credentials)
         run: node mihomo/tests/build-smoke-config.mjs "$RUNNER_TEMP/mihomo-test"
       - name: Download pinned official Mihomo and verify release SHA-256
@@ -113,7 +128,13 @@ jobs:
     needs: mihomo-override-tests
     timeout-minutes: 7
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
       - name: Download pinned official sing-box and verify release SHA-256
         env:
           SING_BOX_URL: https://github.com/SagerNet/sing-box/releases/download/v1.14.8/sing-box-1.14.8-linux-amd64.tar.gz

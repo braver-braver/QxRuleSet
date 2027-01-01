@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   BEGIN, END, detectApprovedProvider, validHostname, parseDomainRule, parseDomainRules,
-  stripManaged, covers, overlaps, reconcileTarget, syncUpstreams
+  stripManaged, covers, overlaps, reconcileTarget, syncUpstreams, fetchText
 } from '../../scripts/sync-qx-upstreams.mjs'
 
 const url = name => 'https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/' +
@@ -220,4 +220,30 @@ test('all real manifest targets have unique paths, trusted sources and explicit 
     }
   }
   assert.ok(paths.size >= 11, 'not enough maintained service sources')
+})
+
+test('fetchText retries transient HTTP 503 and fails fast on HTTP 404', async () => {
+  let transientCalls = 0
+  const text = await fetchText('https://example.test/rules.list', {
+    backoffMs: 0,
+    fetchImpl: async () => {
+      transientCalls++
+      if (transientCalls < 3) {
+        return { ok: false, status: 503, headers: new Headers(), text: async () => '' }
+      }
+      return { ok: true, status: 200, headers: new Headers(), text: async () => 'HOST,a.test,Proxy\n' }
+    }
+  })
+  assert.equal(transientCalls, 3)
+  assert.equal(text, 'HOST,a.test,Proxy\n')
+
+  let permanentCalls = 0
+  await assert.rejects(() => fetchText('https://example.test/missing.list', {
+    backoffMs: 0,
+    fetchImpl: async () => {
+      permanentCalls++
+      return { ok: false, status: 404, headers: new Headers(), text: async () => '' }
+    }
+  }), /HTTP 404/)
+  assert.equal(permanentCalls, 1)
 })
