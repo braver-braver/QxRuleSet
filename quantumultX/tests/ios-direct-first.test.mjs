@@ -115,6 +115,10 @@ test('blacklist still routes explicit overseas services via their policy groups'
   }
   assert.ok(!remote.some(s => s.includes('/cn.list,')),
     'iOS uses final,direct and does not need the macOS developer cn.list whitelist')
+  assert.ok(rules.some(r => r[0] === 'host' && r[1] === 'events.mapbox.com' && r[2] === '广告拦截'),
+    'Mapbox telemetry host should route to 广告拦截 to avoid 0.0.0.0 direct retry storms')
+  assert.ok(!rules.some(r => matchesHost(r, 'api.mapbox.com') && r[2] === '广告拦截'),
+    'Mapbox map tile/API host must not be blocked')
   for (const keyword of ['github.com', 'chatgpt.com', 'youtube.com', 'claude.ai', 'grok.com', 'antigravity.google.com']) {
     assert.ok(!rules.some(r => matchesHost(r, keyword) && r[2] === 'direct'),
       'explicit overseas target should not be force-direct: ' + keyword)

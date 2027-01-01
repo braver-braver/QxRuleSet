@@ -12,7 +12,7 @@ const RULE_BASE =
 
 // BEGIN generated QX macOS rules
 const MACOS = {
-"version":"2026.12.28.2",
+"version":"2027.01.01.1",
 "antigravity":["tw","sg","jp","us"],
 "routes":[
   ["host-suffix","github.io","github"],
@@ -42,6 +42,7 @@ const MACOS = {
   ["host-suffix","cursor.com","us"],
   ["host-suffix","opencode.ai","sg"],
   ["host-suffix","tabbit.ai","global"],
+  ["host","events.mapbox.com","ads"],
   ["host","sub.cucloud.top","direct"],
   ["host-suffix","formulae.brew.sh","homebrew"],
   ["host-suffix","google.cn","direct"],
