@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { quietStyle, render } from '../../scripts/sync-adblock4limbo.mjs'
+import { quietStyle, render, validateLoaderSources } from '../../scripts/sync-adblock4limbo.mjs'
 
 const entry = 'https://limbopro.com/Adguard/Adblock4limbo.js'
 const fixture = {
@@ -11,6 +11,8 @@ hostname = example.test
 ^https://example.test/ url script-response-body ${entry}
 `,
   loader: [
+    'const JS_URL = "https://limbopro.com/Adguard/Adblock4limbo.user.js";',
+    'const fc_JS_URL = "https://limbopro.com/Adguard/Adblock4limbo.function.js";',
     'const TITLE_INJECTION_BASE = `\n<head></head>`;',
     'const BODY_INJECTION_BASE = `\n<body></body>`;',
     '(() => {',
@@ -50,11 +52,43 @@ test('stop synchronization on ambiguous injection, changed notice, or new script
   assert.throws(() => render({ ...fixture, helper: '' }), /notice changed/)
   assert.throws(() => render({ ...fixture, conf: fixture.conf.replace(entry, 'https://example.test/new.js') }), /script action/)
   assert.throws(() => render({ ...fixture, license: 'license changed' }), /license/)
+  assert.throws(
+    () => render({
+      ...fixture,
+      loader: fixture.loader.replace(
+        'https://limbopro.com/Adguard/Adblock4limbo.function.js',
+        'https://example.test/Adblock4limbo.function.js'
+      )
+    }),
+    /loader resource URL/
+  )
+  assert.throws(
+    () => render({
+      ...fixture,
+      loader: fixture.loader + '\nconst extra = `<script src="//example.test/evil.js"></script>`;\n'
+    }),
+    /Protocol-relative/
+  )
+  assert.throws(
+    () => render({
+      ...fixture,
+      loader: fixture.loader + '\nconst x = s.replace(/"img":\\s*"[^"]*"/g, ""); const rogue = "https://example.test/after-regex.js";\n'
+    }),
+    /loader resource URL/
+  )
+  assert.throws(
+    () => render({
+      ...fixture,
+      loader: fixture.loader + '\neval("1+1");\n'
+    }),
+    /dynamic execution/
+  )
 })
 
 test('combined artifacts ship scoped notice CSS without replacing the navigation or privacy controls', () => {
   const read = file => readFileSync(new URL('../rewrites/vendor/adblock4limbo/' + file, import.meta.url), 'utf8')
   const js = read('Adblock4limbo.js')
+  assert.doesNotThrow(() => validateLoaderSources(js))
   assert.equal(js.split(quietStyle).length - 1, 2)
   assert.match(js, /if \(!body\) \{ \$done\(\{\}\); return; \}/)
   assert.doesNotMatch(js, /^\s*console\.log\(`\[Adblock4limbo\] Injecting domain-specific CSS:/m)

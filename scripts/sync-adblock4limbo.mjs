@@ -8,6 +8,98 @@ const root = new URL('../quantumultX/rewrites/vendor/adblock4limbo/', import.met
 const base = 'https://raw.githubusercontent.com/braver-braver/QxRuleSet/refs/heads/main/quantumultX/rewrites/vendor/adblock4limbo/'
 const entry = 'https://limbopro.com/Adguard/Adblock4limbo.js'
 export const quietStyle = '<style id="qxr-limbo-quiet">#limbo-ad-notice,#limbo-ad-notice-toast,.limbo-dh-pointer-box{display:none!important}</style>'
+export const approvedLoaderUrls = new Set([
+  'https://limbopro.com/Adguard/Adblock4limbo.user.js',
+  'https://limbopro.com/Adguard/Adblock4limbo.function.js',
+  'https://limbopro.com/Adguard/elementBlocker.user.js',
+  'https://limbopro.com/Adguard/isAgent.js',
+  'https://limbopro.com/Adguard/autoAdDetector.js',
+  'https://limbopro.com/CSS/${domain}.css',
+  'https://limbopro.com/CSS/limbopro.${domain}.css'
+])
+
+function stripJsComments(source) {
+  let out = ''
+  let quote = null
+  let inRegex = false
+  let inRegexClass = false
+  let prevNonSpace = ''
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i]
+    const next = source[i + 1]
+    if (quote) {
+      out += ch
+      if (ch === '\\' && i + 1 < source.length) {
+        out += source[++i]
+      } else if (ch === quote) {
+        quote = null
+        prevNonSpace = ch
+      }
+      continue
+    }
+    if (inRegex) {
+      out += ch
+      if (ch === '\\' && i + 1 < source.length) {
+        out += source[++i]
+      } else if (ch === '[') {
+        inRegexClass = true
+      } else if (ch === ']') {
+        inRegexClass = false
+      } else if (ch === '/' && !inRegexClass) {
+        inRegex = false
+        prevNonSpace = ch
+      }
+      continue
+    }
+    if (ch === '/' && next === '/') {
+      while (i < source.length && source[i] !== '\n') i++
+      if (i < source.length) out += '\n'
+      continue
+    }
+    if (ch === '/' && next === '*') {
+      i += 2
+      while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) {
+        if (source[i] === '\n') out += '\n'
+        i++
+      }
+      i++
+      continue
+    }
+    if (ch === "'" || ch === '"' || ch === '`') {
+      quote = ch
+      out += ch
+      continue
+    }
+    if (ch === '/' && (!prevNonSpace || '(=,:;!?[{&|^~+-*%<>'.includes(prevNonSpace))) {
+      inRegex = true
+      inRegexClass = false
+      out += ch
+      continue
+    }
+    out += ch
+    if (!/\s/.test(ch)) prevNonSpace = ch
+  }
+  return out
+}
+
+export function validateLoaderSources(loader) {
+  const code = stripJsComments(loader)
+  if (/(?:src|href)\s*=\s*["'`]\s*\/\//i.test(code)) {
+    throw new Error('Protocol-relative resource URL in upstream loader; review required')
+  }
+  if (/\b(?:eval|Function)\s*\(|\bimport\s*\(|\$task\.fetch|\$httpClient\b/.test(code)) {
+    throw new Error('Unexpected dynamic execution or network call in upstream loader; review required')
+  }
+  const urls = code.match(/https?:\/\/[^\s"'`<>)]+/gi) ?? []
+  if (urls.length === 0) {
+    throw new Error('No approved resource URLs found in upstream loader; review required')
+  }
+  for (const url of urls) {
+    if (!approvedLoaderUrls.has(url)) {
+      throw new Error('Unexpected upstream loader resource URL; review required: ' + url)
+    }
+  }
+}
 
 function once(text, marker, replace) {
   if (text.split(marker).length !== 2) throw new Error('Upstream marker missing or duplicated: ' + marker)
@@ -34,6 +126,7 @@ export function render({ conf, loader, helper, license }) {
   if (!rewritten) throw new Error('No loader references found')
   const quietConf = once(out.join('\n'), rules.find(l => l.startsWith('#!name=')) ?? '#!name=', '#!name=Adblock4limbo（無提示）')
   loader = loader.replace(/\r\n/g, '\n')
+  validateLoaderSources(loader)
   for (const position of ['TITLE', 'BODY']) {
     const marker = 'const ' + position + '_INJECTION_BASE = `\n'
     loader = once(loader, marker, marker + quietStyle + '\n')
