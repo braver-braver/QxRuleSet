@@ -14,6 +14,11 @@ on:
       - 'quantumultX/upstreams.json'
       - 'scripts/sync-qx-upstreams.mjs'
   workflow_dispatch:
+    inputs:
+      auto_merge:
+        description: 'Auto squash-merge into main after all tests and safety checks pass'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -46,15 +51,19 @@ jobs:
           node scripts/sync-qx-macos-cores.mjs
           cat "$RUNNER_TEMP/qx-sync-report.md" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Validate every QX ruleset and sync safety check
+      - name: Validate every QX ruleset, profile contract, and multi-core parity
         run: |
           node --check scripts/sync-qx-upstreams.mjs
+          node --check scripts/check-qx-profile.mjs
           node scripts/sync-qx-macos-cores.mjs --check
+          node scripts/check-qx-profile.mjs quantumultX/qx-ios.conf
+          node scripts/check-qx-profile.mjs quantumultX/qx-macos.conf
           node --test quantumultX/tests/*.test.mjs quantumultX/rewrites/tests/*.test.mjs mihomo/tests/*.test.mjs sing-box/tests/*.test.mjs
 
-      - name: Open or update one review-only pull request
+      - name: Open PR and auto-merge verified upstream delta
         env:
           GH_TOKEN: ${{ github.token }}
+          AUTO_MERGE: ${{ github.event_name != 'workflow_dispatch' || inputs.auto_merge }}
         shell: bash
         run: |
           set -euo pipefail
@@ -63,14 +72,26 @@ jobs:
 
           # Do not create empty PRs or update bot branches without a real diff.
           if git diff --cached --quiet; then
-            echo "No upstream changes to propose." >> "$GITHUB_STEP_SUMMARY"
+            echo "No upstream changes to sync." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+
+          # Defense in depth: ensure only curated upstream targets and derived override are staged.
+          while IFS= read -r path; do
+            case "$path" in
+              quantumultX/rules/ai/*.list|quantumultX/rules/services/*.list|quantumultX/upstream-state.json|mihomo/clash-party-override.js) ;;
+              *)
+                echo "Refusing to auto-sync unexpected path: $path" >&2
+                exit 1
+                ;;
+            esac
+          done < <(git diff --cached --name-only)
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$branch"
           git commit -m "chore(qx): refresh curated upstream domain rules"
+          head_sha="$(git rev-parse HEAD)"
 
           remote_sha="$(git ls-remote origin "refs/heads/$branch" | cut -f1)"
           should_push=true
@@ -84,6 +105,7 @@ jobs:
             if [[ "$(git rev-parse 'HEAD^{tree}')" == "$(git rev-parse 'FETCH_HEAD^{tree}')" ]]; then
               echo "Bot branch already contains the exact desired tree."
               should_push=false
+              head_sha="$remote_sha"
             fi
           fi
 
@@ -100,12 +122,27 @@ jobs:
             --state open --json number --jq '.[0].number // empty')"
           if [[ -z "$pr_number" ]]; then
             gh pr create --base main --head "$branch" \
-              --title "chore(qx): scheduled upstream rule review" \
+              --title "chore(qx): scheduled upstream rule sync" \
               --body-file "$RUNNER_TEMP/qx-sync-report.md"
+            pr_number="$(gh pr list --base main --head "$branch" \
+              --state open --json number --jq '.[0].number // empty')"
           elif [[ "$should_push" == true ]]; then
             gh pr edit "$pr_number" --body-file "$RUNNER_TEMP/qx-sync-report.md"
           fi
-          echo "Review-only upstream PR: $branch" >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ -z "$pr_number" ]]; then
+            echo "Failed to resolve pull request number for $branch" >&2
+            exit 1
+          fi
+
+          if [[ "$AUTO_MERGE" == "true" ]]; then
+            gh pr merge "$pr_number" --squash --delete-branch \
+              --match-head-commit "$head_sha" \
+              --subject "chore(qx): sync curated upstream domain rules"
+            echo "Auto-merged verified upstream PR #$pr_number into main." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Review-only upstream PR #$pr_number ($branch); auto-merge disabled." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Summarize a failed sync
         if: failure()
@@ -113,5 +150,5 @@ jobs:
           {
             echo '### Quantumult X upstream sync failed'
             echo 'Check the failed step before treating this run as a successful refresh.'
-            echo 'This workflow never writes to main; check the bot branch and review PR for any partial update.'
+            echo 'Failed runs never auto-merge into main; inspect the bot branch or open PR for details.'
           } >> "$GITHUB_STEP_SUMMARY"

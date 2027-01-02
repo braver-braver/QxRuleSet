@@ -125,9 +125,10 @@ node --test quantumultX/rewrites/tests/rewrite-patterns.test.mjs
 隱藏首次啟用的全螢幕提示、關閉後的 toast 和指引箭頭。右下角導航本身、隱私保護
 與原有廣告規則不改。不要同時啟用上游 Rewrite 和無提示版。
 
-上游檢查每六小時執行，從單一上游 commit 生成候選，驗證腳本語法和提示的識別標記；
-有差異才上傳候選 artifact，不自動推送、合併或上線。如果上游更改提示標記或引入新腳本
-來源，檢查會停止，待人工檢視。同步保留上游動態載入的資源；它們不由此 workflow 重新發布。
+上游同步每六小時執行，從單一上游 commit 重新套用無提示補丁，驗證 MIT 授權、腳本語法、
+提示識別標記與回歸測試；有差異且全部檢查通過後透過 PR 自動 squash 合併至 `main`。
+如果上游更改提示標記、授權或引入新腳本來源，同步會主動中止並等待人工檢視。
+同步保留上游動態載入的資源；它們不由此 workflow 重新發布。
 本機重建：`node scripts/sync-adblock4limbo.mjs <上游 Git checkout>`。
 首次快照：上游 `b19a10d3d39fd6ac936761ee32acedfb2fae4301`。
 

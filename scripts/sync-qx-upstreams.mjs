@@ -294,8 +294,8 @@ export async function syncUpstreams({
       item.domainRules + ' | ' + item.managed + ' | ' + item.blocked + ' | ' +
       (item.sourceChanged ? '是' : '否') + ' |'),
     '',
-    '变更文件数：' + changes.length + '。所有变更须经 PR 审核；不会自动合并。',
-    '请重点核查 GitHub Pages、Bilibili 视频 CDN、AI 独立策略和共享域名冲突。',
+    '变更文件数：' + changes.length + '。所有手动规则保持不变，仅更新受控的 UPSTREAM-MANAGED 区域；定时工作流会在通过全套 QX/Mihomo/sing-box 回归测试后自动 squash 合并。',
+    '如遇跨策略冲突、白名单外域名、截断或测试失败将中止合并，保护 GitHub Pages、Bilibili 视频 CDN、AI 独立策略等本地定制规则。',
     '上游文件摘要只记录内容变化，不代表服务可用性或真实节点解锁。'
   ].join('\n') + '\n'
   return { changes, summaries, report }
