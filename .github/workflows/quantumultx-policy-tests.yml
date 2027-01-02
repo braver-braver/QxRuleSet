@@ -12,8 +12,10 @@ on:
       - 'quantumultX/upstreams.json'
       - 'quantumultX/upstream-state.json'
       - 'scripts/sync-qx-upstreams.mjs'
+      - 'scripts/sync-adblock4limbo.mjs'
       - 'scripts/check-qx-profile.mjs'
       - '.github/workflows/qx-upstream-sync.yml'
+      - '.github/workflows/adblock4limbo-sync.yml'
       - '.github/workflows/quantumultx-policy-tests.yml'
   push:
     branches:
@@ -28,8 +30,10 @@ on:
       - 'quantumultX/upstreams.json'
       - 'quantumultX/upstream-state.json'
       - 'scripts/sync-qx-upstreams.mjs'
+      - 'scripts/sync-adblock4limbo.mjs'
       - 'scripts/check-qx-profile.mjs'
       - '.github/workflows/qx-upstream-sync.yml'
+      - '.github/workflows/adblock4limbo-sync.yml'
       - '.github/workflows/quantumultx-policy-tests.yml'
   workflow_dispatch:
 
